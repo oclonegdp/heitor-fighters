@@ -3709,18 +3709,21 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
     var swingScale = walkSet === "sukuna" ? .62 : walkSet === "folhas" ? .7
       : walkSet === "kenjaku" ? .55 : walkSet === "mahoraga" ? .8
       : (walkSet === "exeforma" || walkSet === "quatro") ? .85 : 1;
-    var wBob = -(0.5 + 0.5 * Math.cos(2 * (walkP || 0))) * h * .013 * wAmt;  /* alto ao passar, baixo no apoio duplo */
-    var wSway = ws * h * .014 * wAmt;                         /* peso pro lado da perna de apoio */
-    var wLean = (wDir * .03 - ws * .026) * wAmt;              /* tronco reto, balanco leve lado a lado */
+    var wBob = -(0.5 + 0.5 * Math.cos(2 * (walkP || 0))) * h * .02 * wAmt;  /* alto ao passar, baixo no apoio duplo */
+    var wSway = ws * h * .02 * wAmt;                          /* peso pro lado da perna de apoio */
+    var wLean = (wDir * .035 - ws * .04) * wAmt;              /* tronco reto, balanco leve lado a lado */
     var wHeadLean = (wDir * .015 - ws * .009) * wAmt;         /* cabeca firme */
-    var wInward = h * .052 * wAmt;                            /* pes passam embaixo do corpo */
-    var wStride = ws * h * .060 * wAmt;                       /* passo medio */
-    var wHip = .075 * wAmt;                                   /* coxa gira no quadril */
-    var wKneeB = Math.pow(Math.max(0, wc), 1.1) * .40 * wAmt * wDir;   /* joelho dobra na passagem */
-    var wKneeF = Math.pow(Math.max(0, -wc), 1.1) * .40 * wAmt * wDir;
-    var wLiftB = Math.pow(Math.max(0, wc), .9) * h * .040 * wAmt;       /* pe sai do chao de verdade */
-    var wLiftF = Math.pow(Math.max(0, -wc), .9) * h * .040 * wAmt;
-    var wSwing = ws * .27 * swingScale * wAmt;                /* braco solto: ~15 graus pra cada lado */
+    /* o sprite parado e guarda de pernas bem abertas: andando, os
+       pes vem pra BAIXO do corpo (igual gente andando no video) e
+       so entao alternam pra frente/tras — sem isso o passo some */
+    var wInward = WW * .29 * wAmt;                            /* pes embaixo do quadril */
+    var wStride = ws * h * .105 * wAmt;                       /* passo de verdade, um pe de cada vez */
+    var wHip = .17 * wAmt;                                    /* coxa gira no quadril */
+    var wKneeB = Math.pow(Math.max(0, wc), 1.1) * .55 * wAmt * wDir;   /* joelho dobra na passagem */
+    var wKneeF = Math.pow(Math.max(0, -wc), 1.1) * .55 * wAmt * wDir;
+    var wLiftB = Math.pow(Math.max(0, wc), .9) * h * .055 * wAmt;       /* pe sai do chao de verdade */
+    var wLiftF = Math.pow(Math.max(0, -wc), .9) * h * .055 * wAmt;
+    var wSwing = ws * .44 * swingScale * wAmt;                /* braco solto balancando bem visivel, contrario da perna */
     var wKneeY = wpy + (1 - wpy) * .52;                       /* altura do joelho */
     var wLegTop = wpy + (walkSet === "luz" ? .13 : .10);      /* perna so abaixo da cintura/espada */
     /* desenha um pedaco do sprite preso numa junta (pvx,pvy em
@@ -3772,7 +3775,7 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
            wSway, wBob, wLean + wSwing, [0, backClip, 0, 2]);        /* braco de tras, atras do tronco */
     if (headClip)  /* punho levantado inteiro, balancando junto com o braco */
       wPiece(0, 0, .26, wNy - .02, .38, wShy, wSway, wBob, wLean + wSwing, null);
-    wPiece(.42, wNy - .02, .18, wpy - wNy + .10, .5, wpy,
+    wPiece(.38, wNy - .02, .26, wpy - wNy + .10, .5, wpy,
            wSway, wBob, wLean, null);                                /* tronco central firme */
     wPiece(0, 0, 1, wNy + .03, .5, wNy, wSway * .7, wBob, wHeadLean, headClip);  /* cabeca firme */
     wPiece(.48, wNy - .04, .52, wpy - wNy + .06, .62, wShy,
@@ -3837,8 +3840,8 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
     var pa = Math.cos(pelvisAng), ps = Math.sin(pelvisAng);
     var hipB = { x: pelvis.x - .06 * Wd * pa, y: pelvis.y - .06 * Wd * ps };
     var hipF = { x: pelvis.x + .06 * Wd * pa, y: pelvis.y + .06 * Wd * ps };
-    var footB = { x: x0 + .44 * Wd + (h * .052 + sp * h * .060) * wa, y: -Math.pow(Math.max(0, stepCos), .9) * h * .040 * wa };   /* sai do chao, passa embaixo do corpo, pousa e empurra plantado */
-    var footF = { x: x0 + .56 * Wd - (h * .052 + sp * h * .060) * wa, y: -Math.pow(Math.max(0, -stepCos), .9) * h * .040 * wa };  /* alternando com o outro pe */
+    var footB = { x: x0 + .44 * Wd + (Wd * .29 + sp * h * .105) * wa, y: -Math.pow(Math.max(0, stepCos), .9) * h * .055 * wa };   /* sai do chao, passa embaixo do corpo, pousa e empurra plantado */
+    var footF = { x: x0 + .56 * Wd - (Wd * .29 + sp * h * .105) * wa, y: -Math.pow(Math.max(0, -stepCos), .9) * h * .055 * wa };  /* alternando com o outro pe */
     /* desenha um pedaco do sprite preso numa junta do esqueleto */
     var bone = function(fx, fy, fw, fh, pvx, pvy, j, rot, sy){
       ctx.save();
@@ -3858,12 +3861,12 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
         Math.atan2(-dx, dy) + kneeOut, len / ((1 - py) * Hd));
     };
     leg(0, .44, hipB, footB, -.03 * e);                           /* perna de tras */
-    bone(0, ny, .50, py + .04 - ny, .40, shy, shB, spineAng + sp * .27 * wa + .06 * e, 1);   /* braco de tras solto, contrario a perna da frente */
+    bone(0, ny, .50, py + .04 - ny, .40, shy, shB, spineAng + sp * .44 * wa + .06 * e, 1);   /* braco de tras solto, contrario a perna da frente */
     leg(.44, .56, hipF, footF, .03 * e);                          /* perna da frente */
     bone(.22, py - .10, .56, .20, .50, py, pelvis, pelvisAng, 1 - .08 * e);                  /* quadril: tampa a junta */
     bone(.36, ny - .04, .28, py - ny + .12, .50, py, pelvis, spineAng, spineSquash);         /* tronco na coluna reta */
     bone(0, 0, 1, ny + (c.id === "sukuna" ? .01 : .03), .50, ny, neck, headAng, 1);          /* cabeca no pescoco */
-    bone(.50, ny, .50, py + .04 - ny, .60, shy, shF, spineAng - sp * .27 * wa + .15 * e, 1); /* braco da frente solto, contrario a perna da frente */
+    bone(.50, ny, .50, py + .04 - ny, .60, shy, shF, spineAng - sp * .44 * wa + .15 * e, 1); /* braco da frente solto, contrario a perna da frente */
   } else {
     ctx.drawImage(drawIm, baseX, -h * squash, w * wSquash, h * squash);
   }
@@ -12492,10 +12495,10 @@ function updateFighter(f, dt){
   var canWalk = f.pose === "idle" && f.air <= 0 && f.hp > 0 && f.dashT <= 0 && !f.blocking;
   if (canWalk && Math.abs(walkDx) > .4 && Math.abs(walkDx) < 42){
     var prevStep = Math.floor(((f.walkP || 0) - Math.PI / 2) / Math.PI);
-    /* ciclo de 175px no chao = o tamanho do passo medio desenhado
-       (pe vai e volta ~56px): o pe plantado acompanha o chao
-       sem deslizar, igual andar de verdade */
-    f.walkP = (f.walkP || 0) + Math.abs(walkDx) / 175 * Math.PI * 2;   /* ritmo natural de andar */
+    /* ciclo de 145px no chao = o tamanho do passo desenhado
+       (pe vai e volta ~60px embaixo do corpo): o pe plantado
+       acompanha o chao sem deslizar, igual andar de verdade */
+    f.walkP = (f.walkP || 0) + Math.abs(walkDx) / 145 * Math.PI * 2;   /* ritmo natural de andar */
     f.walkDir = (walkDx > 0 ? 1 : -1) * f.dir;   /* +1 andando pra frente, -1 pra tras */
     f.walkAmt = Math.min(1, (f.walkAmt || 0) + dt * 9);
     if (Math.floor((f.walkP - Math.PI / 2) / Math.PI) !== prevStep && f.walkAmt > .35)   /* poeira quando o pe POUSA */
@@ -14259,7 +14262,7 @@ function applyAnalog(dt){             /* só movimento: anda / pula / agacha */
     if (!canAct) return;
     if (["idle","crouch"].indexOf(P.pose) < 0 && P.poseT > 0) return;
     P.crouchT = 0; if (P.pose === "crouch") P.pose = "idle";
-    var speed = 215 + 235 * mag;        /* empurra mais = anda mais rápido */
+    var speed = 200 + 150 * mag;        /* empurra mais = anda mais rápido */
     P.x = Math.max(80, Math.min(W - 80, P.x + Math.sign(dx) * speed * dt));
     if (Math.random() < dt * 9)
       burst(P.x - Math.sign(dx) * 36, GROUND_Y - 4, "#cdb8ea", 2, 85);
@@ -14440,7 +14443,7 @@ function applyMpAnalogs(dt){
       if (!canAct) return;
       if (["idle","crouch"].indexOf(f.pose) < 0 && f.poseT > 0) return;
       f.crouchT = 0; if (f.pose === "crouch") f.pose = "idle";
-      var speed = 215 + 235 * st.mag;
+      var speed = 200 + 150 * st.mag;
       f.x = Math.max(80, Math.min(W - 80, f.x + Math.sign(st.dx) * speed * dt));
       if (Math.random() < dt * 9)
         burst(f.x - Math.sign(st.dx) * 36, GROUND_Y - 4, idx === 0 ? "#9ad7ff" : "#ffb3c2", 2, 85);
