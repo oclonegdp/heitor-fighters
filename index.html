@@ -38,18 +38,18 @@
     background:linear-gradient(180deg,#241239,#150a26);color:#fff;padding:16px 14px 14px;
     transition:transform .12s,border-color .12s,box-shadow .12s;text-align:center;
   }
-  .card img{width:170px;height:210px;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));image-rendering:pixelated;
+  .card img{width:170px;height:210px;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55));image-rendering:pixelated;
     transform-origin:50% 100%;animation:idleBounce .55s ease-in-out infinite}
   #card-sukuna img,#card-enemy-sukuna img{animation-delay:-.28s}
   #card-heitorx img,#card-enemy-heitorx img{animation-delay:-.14s}
   #card-luz img,#card-enemy-luz img{animation-delay:-.42s}  /* cada um pula no seu ritmo */
   #card-sukuna4 img,#card-enemy-sukuna4 img{animation-delay:-.7s}
   /* parado em pose de guarda, pulando no lugar igual jogo de luta classico */
+  /* guarda com os PES PLANTADOS: o corpo balanca (skew/scale a partir
+     da sola, transform-origin embaixo), mas o pe nao sai do chao */
   @keyframes idleBounce{
-    0%,100%{transform:translateY(0) scale(1.03,.96) rotate(-1.4deg)}
-    35%{transform:translateY(-17px) scale(.98,1.03) rotate(1.4deg)}
-    60%{transform:translateY(-20px) scale(.985,1.035) rotate(.6deg)}
-    82%{transform:translateY(-6px) scale(1,.99) rotate(-.6deg)}
+    0%,100%{transform:scale(1.02,.982) skewX(-1.3deg)}
+    50%{transform:scale(.99,1.016) skewX(1.3deg)}
   }
   @media(prefers-reduced-motion:reduce){.card img{animation:none}}
   .card h2{margin:8px 0 2px;font-size:32px;font-weight:900;text-transform:uppercase;letter-spacing:1px}
@@ -571,7 +571,7 @@
   .lineup{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px auto 6px;max-width:760px}
   .lineup figure{margin:0;flex:1;min-width:0}
   .lineup img{width:100%;max-width:170px;height:190px;object-fit:contain;image-rendering:pixelated;
-    filter:drop-shadow(0 12px 14px rgba(0,0,0,.6));transform-origin:50% 100%;
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.55));transform-origin:50% 100%;
     animation:idleBounce .55s ease-in-out infinite}
   .lineup figure:nth-child(2) img{animation-delay:-.28s}
   .lineup figure:nth-child(3) img{animation-delay:-.14s}
@@ -709,7 +709,7 @@
       linear-gradient(180deg,#3a1e63,#1c0f38)}
   .shop-card img{width:auto;height:196px;max-width:100%;object-fit:contain;display:block;margin:0 auto;
     image-rendering:pixelated;transform-origin:50% 100%;animation:idleBounce .55s ease-in-out infinite;
-    filter:drop-shadow(0 12px 16px rgba(0,0,0,.65)) brightness(1.07) saturate(1.14)}
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.55)) brightness(1.07) saturate(1.14)}
   .shop-card h2{font-family:"Press Start 2P",monospace;font-size:clamp(13px,2.2vw,19px);line-height:1.5;margin:8px 0 10px}
   .skin-btn{display:block;width:100%;min-height:52px;margin-top:8px;border:3px solid #54377a;border-radius:14px;
     background:#1c0f30;color:#fff;font-weight:900;font-size:16px;padding:8px 8px;line-height:1.25}
@@ -1118,12 +1118,12 @@
   .card{position:relative;display:flex;flex-direction:column;align-items:center;
     justify-content:flex-start;padding-top:36px}
   .card ul{align-self:stretch}
-  .card img{filter:brightness(1.14) saturate(1.18) drop-shadow(0 10px 14px rgba(0,0,0,.65))}
+  .card img{filter:brightness(1.14) saturate(1.18) drop-shadow(0 3px 6px rgba(0,0,0,.55))}
   .card[aria-pressed="true"]{z-index:2;border-color:#fff!important;
     transform:translateY(-5px) scale(1.055);
     box-shadow:0 0 0 4px #ffd23e,0 0 34px rgba(255,210,62,.85),0 16px 40px rgba(0,0,0,.6)}
   .card[aria-pressed="true"] img{filter:brightness(1.3) saturate(1.3)
-    drop-shadow(0 0 16px rgba(255,210,62,.95)) drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+    drop-shadow(0 0 16px rgba(255,210,62,.95)) drop-shadow(0 3px 6px rgba(0,0,0,.55))}
   .card[aria-pressed="true"]::after{content:"★ ESCOLHIDO ★";position:absolute;top:6px;left:50%;
     transform:translateX(-50%);z-index:3;white-space:nowrap;
     font-family:"Press Start 2P",monospace;font-size:9px;letter-spacing:.5px;
@@ -1972,8 +1972,10 @@
 
   /* animacao de espera suave e profissional (sem pulinho de desenho) */
   @keyframes idleBounce{
-    0%,100%{transform:translateY(0) scale(1,1)}
-    50%{transform:translateY(-7px) scale(.995,1.012)}}
+    0%,100%{transform:scale(1.013,.99) skewX(-.85deg)}
+    50%{transform:scale(.995,1.011) skewX(.85deg)}}
+  /* sprite encostado na base da caixa: pe no chao do card, sem letterbox embaixo */
+  .card img,.lineup img,.shop-card img{object-position:50% 100%}
   .card img,.lineup img,.shop-card img{animation-duration:1.5s;animation-timing-function:ease-in-out}
   .lineup figcaption{font-family:"Barlow Condensed",sans-serif;font-weight:700;
     letter-spacing:.24em;text-transform:uppercase;color:var(--gold2)}
@@ -2086,9 +2088,9 @@
       rgba(255,244,196,.95),rgba(255,214,110,.55) 52%,rgba(255,190,80,.16) 74%,transparent 82%);
     border-radius:18px}
   .card img{filter:brightness(1.22) saturate(1.22)
-    drop-shadow(0 0 6px rgba(255,240,200,.75)) drop-shadow(0 10px 14px rgba(0,0,0,.65))}
+    drop-shadow(0 0 6px rgba(255,240,200,.75)) drop-shadow(0 3px 6px rgba(0,0,0,.55))}
   .card[aria-pressed="true"] img{filter:brightness(1.34) saturate(1.3)
-    drop-shadow(0 0 16px rgba(255,210,62,.95)) drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+    drop-shadow(0 0 16px rgba(255,210,62,.95)) drop-shadow(0 3px 6px rgba(0,0,0,.55))}
   .shop-card{background:radial-gradient(ellipse 70% 92% at 22% 50%,
       rgba(255,240,190,.6),rgba(120,84,180,.4) 58%,rgba(21,10,38,0) 84%),
     linear-gradient(180deg,#452a75,#241243)}
@@ -3404,6 +3406,9 @@ function drawEclipseWings(ctx, h, scale, t, atkS){
     ctx.restore();
   });
 }
+/* Inclina o corpo igual um rotate, mas com shear: a linha dos pes
+   (y=0) nao se mexe, entao nenhum pe levanta nem afunda no chao. */
+function leanFeet(ctx, ang){ ctx.transform(1, 0, -Math.tan(ang), 1, 0, 0); }
 function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash, mirrorAlt, transformed, skinTransformed, fallP, socoP, spinP, atkP){
   var spritePose = "idle";
   if (pose === "punch" || pose === "jab" || pose === "socao") spritePose = "punch";
@@ -3445,16 +3450,17 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
 
   var h = 296 * scale * (sitting4 ? 1.02 : sitting ? .9 : 1) * ((c.id === "kyo" && spritePose === "cast") ? 1.16 : 1);  /* altura do lutador na tela (sentado e mais baixinho) */
   var w = h * im.naturalWidth / im.naturalHeight;
-  /* PARADO EM GUARDA: pulando no lugar igual jogo de luta classico
-     (tipo o Ryu) — sobe, balanca o corpo, aterrissa amassando um
-     pouquinho e ja pula de novo. Cada lutador no seu ritmo. */
+  /* PARADO EM GUARDA: balanco de guarda com os PES PLANTADOS no
+     chao — o corpo sobe/desce pouquinho (squash a partir da sola)
+     e balanca de um lado pro outro, sem pular nem flutuar.
+     Cada lutador no seu ritmo. */
   var idle = (pose === "idle" || pose === "win");
   var ph = ((c.id === "sukuna") ? 1.9 : (c.id === "heitorx") ? 3.8 : (c.id === "luz") ? 5.7 : (c.id === "sukuna4") ? 2.9 : (c.id === "subhusha") ? 6.4 : (c.id === "kenjaku") ? 4.7 : (c.id === "maki") ? 1.2 : (c.id === "megumi") ? 4.1 : c.id === "naruto" ? 3.3 : c.id === "kyo" ? 5.1 : 0) + (mirrorAlt ? 2.6 : 0);  /* fase: nao pulam juntos */
   var cyc = t * 6.2 + ph;
-  var hop = idle ? Math.pow(Math.abs(Math.sin(cyc)), 1.35) : 0;  /* 0 = chao, 1 = topo do pulinho */
-  var bob = -hop * 18 * scale;
-  var squash = idle ? (0.965 + hop * 0.055) : 1;   /* amassa no chao, estica no ar */
-  var wSquash = idle ? (1.03 - hop * 0.045) : 1;
+  var guard = idle ? Math.sin(cyc) : 0;            /* -1..1 balanco da guarda */
+  var bob = 0;                                     /* pe nunca sai do chao parado */
+  var squash = idle ? (0.988 + guard * 0.014) : 1; /* corpo sobe/desce pouquinho, sola fixa */
+  var wSquash = idle ? (1.008 - guard * 0.01) : 1;
   if (pose === "block"){ squash = .9 + Math.sin(t * 8) * .012; wSquash = 1.05; }  /* agachado atras do escudo */
   if (pose === "crouch"){ squash = .56 + Math.sin(t * 7) * .015; wSquash = 1.15; } /* AGACHADO bem baixinho */
   if (pose === "dash"){ squash = .88; wSquash = 1.09; }                            /* avancando inclinado */
@@ -3475,7 +3481,7 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
   if (pose === "jump"){ squash = 1.07; wSquash = .93; }                            /* esticado no pulo */
   if (pose === "sit"){ squash = (sitting ? 1 : .8) + Math.sin(t * 2.2) * .008; wSquash = sitting ? 1 : 1.06; } /* sentado na cadeira, tranquilo, so respirando */
   if (pose === "laugh"){ squash = .94 + Math.abs(Math.sin(t * 11)) * .07; wSquash = 1.04; } /* rindo: corpo tremendo */
-  var sway = idle ? Math.sin(cyc) * 6 * scale : 0; /* balanco pra frente e pra tras */
+  var sway = 0; /* peso muda no leanFeet, sem arrastar os pes */
   /* golpe animado: puxa pra tras, dispara pra frente, volta */
   var atkPose = (pose === "punch" || pose === "jab" || pose === "kick" ||
                  pose === "cast" || pose === "cortes" || pose === "fuga");
@@ -3600,43 +3606,42 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
     ctx.restore();
   }
 
-  if (idle) ctx.rotate(Math.sin(cyc) * .035);   /* corpo balancando na guarda */
-  else if (pose === "block"){ ctx.rotate(-.07);   /* inclinado pra tras, segurando o escudo */
+  if (idle) leanFeet(ctx, Math.sin(cyc) * .03);   /* corpo balancando na guarda, pes plantados */
+  else if (pose === "block"){ leanFeet(ctx, -.07);   /* inclinado pra tras, segurando o escudo */
     if (blockFlash > 0) ctx.translate(Math.sin(t * 70) * 4 * blockFlash, 0); }
   else if (fallP > 0){ var fe = fallP * fallP * (3 - 2 * fallP); ctx.rotate(-1.42 * fe); ctx.translate(-h*.08 * fe, -h*.1 * fe); } /* caindo/levantando depois do socao */
   else if (pose === "ko"){ ctx.rotate(-1.42); ctx.translate(-h*.08, -h*.1); }
   else if (pose === "socao"){ var gp2 = socoP || 0;
     /* carregando: corpo jogado pra tras; no socao: corpo inteiro
        jogado pra frente atras do punho, reto na cara do inimigo */
-    ctx.rotate(gp2 * .3);
-    ctx.translate(30 * scale * gp2, gp2 > 0 ? -8 * scale * gp2 : 6 * scale * -gp2); }
+    leanFeet(ctx, gp2 * .3);
+    ctx.translate(30 * scale * gp2, 0); }
   else if (pose === "faceHit"){
     /* cabeca e corpo jogados pra tras, punho afundado na cara */
-    ctx.rotate(-.42 + Math.sin(t * 40) * .03);
+    leanFeet(ctx, -.42 + Math.sin(t * 40) * .03);
     ctx.translate(-14 * scale, 0); }
   else if (pose === "launch"){ var lp2 = Math.max(0, Math.min(1, spinP || 0));
     ctx.rotate(-lp2 * 9.2); }   /* girando sem parar enquanto voa */
-  else if (pose === "hurt") ctx.rotate(-.16);
-  else if (pose === "flee") ctx.rotate(-.1);
-  else if (pose === "dash") ctx.rotate(.2);        /* corpo inclinado pra frente */
-  else if (pose === "dodge") ctx.rotate(-.24);     /* corpo jogado pra tras */
-  else if (pose === "crouch") ctx.rotate(.09);
+  else if (pose === "hurt") leanFeet(ctx, -.16);
+  else if (pose === "flee") leanFeet(ctx, -.1);
+  else if (pose === "dash") leanFeet(ctx, .2);        /* corpo inclinado pra frente */
+  else if (pose === "dodge") leanFeet(ctx, -.24);     /* corpo jogado pra tras */
+  else if (pose === "crouch") leanFeet(ctx, .09);
   else if (pose === "jump") ctx.rotate(-.05);
-  else if (pose === "sit") ctx.rotate(-.045);                                       /* encostado pra tras na cadeira */
-  else if (pose === "laugh") ctx.rotate(-.13 + Math.sin(t * 11) * .045);            /* risada maligna */
-  else if (pose === "celebrate") ctx.rotate(Math.sin(t * 7.5) * .05);               /* comemorando o gol */
+  else if (pose === "sit") leanFeet(ctx, -.045);                                       /* encostado pra tras na cadeira */
+  else if (pose === "laugh") leanFeet(ctx, -.13 + Math.sin(t * 11) * .045);            /* risada maligna */
+  else if (pose === "celebrate") leanFeet(ctx, Math.sin(t * 7.5) * .05);               /* comemorando o gol */
   else if (pose === "jab") ctx.translate(10 * scale, 0);
   /* movimentação dos dedos pra cima: o corpo inteiro balança no gesto */
-  else if (pose === "cortes"){ ctx.rotate(-.035 + Math.sin(t * 17) * .028); ctx.translate(0, Math.sin(t * 17) * 4); }
+  else if (pose === "cortes"){ leanFeet(ctx, -.035 + Math.sin(t * 17) * .028); }
   /* mãos juntas carregando a flecha de fogo: tremidinha de energia */
-  else if (pose === "fuga") ctx.translate(Math.sin(t * 42) * 2.2, Math.cos(t * 37) * 1.6);
+  else if (pose === "fuga") ctx.translate(Math.sin(t * 42) * 2.2, 0);
   /* o corpo inteiro acompanha o golpe: carregando ele vai pra tras
      e abaixa, no disparo ele voa pra frente inclinado atras do golpe */
   if (atk != null){
     var atkReach = (pose === "kick" ? 42 : pose === "cast" ? 30 : 36) * scale;
-    ctx.translate(atkS * atkReach,
-      (atkS < 0 ? -atkS * 5 : -atkS * 7) * scale);
-    ctx.rotate(atkS * (pose === "kick" ? .17 : .13));
+    ctx.translate(atkS * atkReach, 0);   /* avanca sem sair do chao */
+    leanFeet(ctx, atkS * (pose === "kick" ? .17 : .13));
   }
 
   var skinF = skinFilter(c.id);   /* skin equipada na loja */
@@ -3818,6 +3823,9 @@ function beep(freq, dur, type, vol){
 
 /* ================= ESTADO DA LUTA ================= */
 var W = 960, H = 540, FLOOR = 468;
+/* linha dos PES: 6px dentro do plano do chao (FLOOR e a borda de
+   tras do piso). Pe, sombra de contato e reflexo nascem aqui. */
+var GROUND_Y = FLOOR + 6;
 var FIGHTER_SCALE = 0.95; /* lutadores mais baixinhos ainda: sobra mais arena na tela deitada */
 var cv = document.getElementById("cv"), ctx = cv.getContext("2d", { alpha: false, desynchronized: true });
 var P = null, C = null;              // jogador (esquerda) e computador (direita)
@@ -3855,7 +3863,7 @@ var lastTs = 0, rafId = null, aiThink = 0, hudAcc = 0;
 
 function makeFighter(charId, x, dir, isPlayer){
   return {
-    c: CHARS[charId], x: x, y: FLOOR, vx: 0, dir: dir, isPlayer: isPlayer,
+    c: CHARS[charId], x: x, y: GROUND_Y, vx: 0, dir: dir, isPlayer: isPlayer,
     hp: 100, energy: 60, pose: "idle", poseT: 0, cooldown: 0,
     invuln: 0, invisible: 0, combo: 0, comboT: 0, air: 0, vy: 0, stun: 0,
     dashT: 0, dashVx: 0, ghostT: 0,
@@ -4685,7 +4693,7 @@ function drawEntranceBack(t){
       if (kAlpha > .02){
         ctx.fillStyle = "rgba(0,0,0," + (.34 * kAlpha) + ")";
         ctx.beginPath(); ctx.ellipse(kx, FLOOR + 8, 92, 12, 0, 0, Math.PI * 2); ctx.fill();
-        drawFighter(ctx, CHARS.kenjaku, kx, FLOOR - Math.abs(Math.sin(t * 9)) * 9 * (1 - kEase),
+        drawFighter(ctx, CHARS.kenjaku, kx, GROUND_Y - Math.abs(Math.sin(t * 9)) * 9 * (1 - kEase),
           f.dir, kSai > 0 ? "cast" : "laugh", t, FIGHTER_SCALE * .97, kAlpha, false, 0, false, false);
         if (Math.random() < .55)
           burst(kx + (Math.random() - .5) * 130, FLOOR - 40 - Math.random() * 280,
@@ -5151,7 +5159,7 @@ function updateRelay(dt){
     else { B = def; C = res; }
     fighters = [P, C];                  /* o caido sai, o parceiro entra */
     var dir = res.team === 0 ? 1 : -1;
-    res.dir = dir; res.y = FLOOR; res.air = 0; res.vx = 0;
+    res.dir = dir; res.y = GROUND_Y; res.air = 0; res.vx = 0;
     res.pose = "jump"; res.poseT = 0; res.stun = 0; res.cooldown = 0;
     res.crouchT = 0; res.blocking = false; res.blockT = 0;
     res.poison = 0; res.combo = 0; res.invuln = 1.6;
@@ -12238,7 +12246,7 @@ function updateFighter(f, dt){
   if (f.air > 0 || f.vy > 0){
     f.air += f.vy * dt;
     f.vy -= 1650 * dt;
-    if (f.air <= 0){ f.air = 0; f.vy = 0; burst(f.x, FLOOR - 4, "#cdb8ea", 8, 120);
+    if (f.air <= 0){ f.air = 0; f.vy = 0; burst(f.x, GROUND_Y - 2, "#cdb8ea", 8, 120);
       if (f.pose === "jump") f.pose = "idle"; }
   }
   if (f.stun > 0){ f.vx = 0; }
@@ -12901,13 +12909,15 @@ function loop(ts){
   drawEntranceBack(t);
   /* sombras */
   allFighters().forEach(function(f){
-    /* a sombra encolhe e clareia quando o lutador sobe no pulinho da guarda */
-    var fHop = (f.pose === "idle" || f.pose === "win")
-      ? Math.pow(Math.abs(Math.sin(t * 6.2 + (f.c.id === "sukuna" ? 1.9 : f.c.id === "heitorx" ? 3.8 : f.c.id === "gojo" ? 5.7 : f.c.id === "sukuna4" ? 2.9 : f.c.id === "kenjaku" ? 4.7 : f.c.id === "maki" ? 1.2 : f.c.id === "megumi" ? 4.1 : f.c.id === "naruto" ? 3.3 : f.c.id === "kyo" ? 5.1 : 0) +
-          (f.tintAlt ? 2.6 : 0))), 1.35) : 0;
-    ctx.fillStyle = "rgba(0,0,0," + (0.4 - fHop * 0.14) + ")";
-    var shw = Math.max(36, 108 - f.air * .22) * (1 - fHop * 0.2);
-    ctx.beginPath(); ctx.ellipse(f.x, FLOOR + 8, shw, 13, 0, 0, Math.PI*2); ctx.fill();
+    /* sombra COLADA nos pes: parada/andando/agachado/defendendo ela
+       fica firme embaixo da sola; so encolhe e clareia no pulo/voadora */
+    var airP = Math.min(1, f.air / 220);
+    var shw = Math.max(34, 108 - f.air * .22) * (f.pose === "ko" ? 1.45 : 1);
+    ctx.fillStyle = "rgba(0,0,0," + (0.42 - airP * 0.2) + ")";
+    ctx.beginPath(); ctx.ellipse(f.x, GROUND_Y + 3, shw, 12, 0, 0, Math.PI*2); ctx.fill();
+    /* contato escuro bem embaixo da sola: e ele que "cola" o pe no chao */
+    ctx.fillStyle = "rgba(0,0,0," + (0.5 * (1 - airP)) + ")";
+    ctx.beginPath(); ctx.ellipse(f.x, GROUND_Y + 2, shw * .68, 7, 0, 0, Math.PI*2); ctx.fill();
   });
   drawSpecialFx(t);
   drawCopiasFx(t);
@@ -13035,8 +13045,11 @@ function loop(ts){
   });
   if (assist){   /* aliado da ajuda: entra, bate e sai (nao da pra acertar ele) */
     var af = assist.f;
-    ctx.fillStyle = "rgba(0,0,0,.35)";
-    ctx.beginPath(); ctx.ellipse(af.x, FLOOR + 8, 92, 12, 0, 0, Math.PI * 2); ctx.fill();
+    var afAirP = Math.min(1, af.air / 220);
+    ctx.fillStyle = "rgba(0,0,0," + (0.42 - afAirP * 0.2) + ")";
+    ctx.beginPath(); ctx.ellipse(af.x, GROUND_Y + 3, Math.max(34, 92 - af.air * .22), 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0," + (0.5 * (1 - afAirP)) + ")";
+    ctx.beginPath(); ctx.ellipse(af.x, GROUND_Y + 2, Math.max(24, 62 - af.air * .15), 7, 0, 0, Math.PI * 2); ctx.fill();
     drawFighter(ctx, visualChar(af), af.x, af.y - af.air, af.dir, af.pose, t,
       af.transformT > 0 && af.c.id === "megumi" ? baseScale * 1.18 : baseScale, 1, false, 0,
       af.tintAlt, af.transformT > 0, af.transformT > 0);
@@ -13712,9 +13725,14 @@ function attractFrame(ts){
   actx.imageSmoothingEnabled = false;
   drawStage(t, DEMO_SCENES[demoScene % DEMO_SCENES.length].map);
   [demoA, demoB].forEach(function(f){
-    actx.fillStyle = "rgba(0,0,0,.4)";
+    var dAirP = Math.min(1, f.air / 220);
+    actx.fillStyle = "rgba(0,0,0," + (0.42 - dAirP * 0.2) + ")";
     actx.beginPath();
-    actx.ellipse(f.x, FLOOR + 8, Math.max(36, 108 - f.air * .22), 13, 0, 0, Math.PI * 2);
+    actx.ellipse(f.x, GROUND_Y + 3, Math.max(34, 108 - f.air * .22), 12, 0, 0, Math.PI * 2);
+    actx.fill();
+    actx.fillStyle = "rgba(0,0,0," + (0.5 * (1 - dAirP)) + ")";
+    actx.beginPath();
+    actx.ellipse(f.x, GROUND_Y + 2, Math.max(24, 73 - f.air * .15), 7, 0, 0, Math.PI * 2);
     actx.fill();
   });
   ghosts.forEach(function(gh){
@@ -14002,7 +14020,7 @@ function applyAnalog(dt){             /* só movimento: anda / pula / agacha */
     var speed = 215 + 235 * mag;        /* empurra mais = anda mais rápido */
     P.x = Math.max(80, Math.min(W - 80, P.x + Math.sign(dx) * speed * dt));
     if (Math.random() < dt * 9)
-      burst(P.x - Math.sign(dx) * 36, FLOOR - 6, "#cdb8ea", 2, 85);
+      burst(P.x - Math.sign(dx) * 36, GROUND_Y - 4, "#cdb8ea", 2, 85);
   } else if (dir === "up"){
     if (analog.jumped) return;
     analog.upHold += dt;
@@ -14183,7 +14201,7 @@ function applyMpAnalogs(dt){
       var speed = 215 + 235 * st.mag;
       f.x = Math.max(80, Math.min(W - 80, f.x + Math.sign(st.dx) * speed * dt));
       if (Math.random() < dt * 9)
-        burst(f.x - Math.sign(st.dx) * 36, FLOOR - 6, idx === 0 ? "#9ad7ff" : "#ffb3c2", 2, 85);
+        burst(f.x - Math.sign(st.dx) * 36, GROUND_Y - 4, idx === 0 ? "#9ad7ff" : "#ffb3c2", 2, 85);
     } else if (st.dir === "up"){
       if (st.jumped) return;
       st.upHold += dt;
@@ -14593,7 +14611,7 @@ document.addEventListener("click", function(e){
   function dust(x, n, spread){
     for (var i = 0; i < n; i++)
       dustFx.push({ x: x + (Math.random() - .5) * (spread || 90),
-        y: FLOOR + 2 - Math.random() * 8,
+        y: GROUND_Y + 2 - Math.random() * 8,
         vx: (Math.random() - .5) * 190, vy: -18 - Math.random() * 46,
         r: 7 + Math.random() * 15, t: 0, life: .5 + Math.random() * .45 });
     if (dustFx.length > 60) dustFx.splice(0, dustFx.length - 60);
@@ -14666,12 +14684,12 @@ document.addEventListener("click", function(e){
     /* ---- reflexo dos lutadores no chão brilhante ---- */
     if (!reduced && typeof drawFighter === "function"){
       g.save();
-      g.beginPath(); g.rect(0, FLOOR + 4, W, H - FLOOR); g.clip();
+      g.beginPath(); g.rect(0, GROUND_Y, W, H - GROUND_Y); g.clip();
       list.forEach(function(f){
         if (!f || !f.c || f.hp <= 0) return;
         g.save();
         g.globalAlpha = .16;
-        g.translate(0, (FLOOR + 6) * 2);
+        g.translate(0, GROUND_Y * 2);   /* espelho na sola: reflexo encosta no pe */
         g.scale(1, -1);
         /* reflexo leve: so o sprite virado (antes redesenhava o
            lutador inteiro, com aura e gradientes, 30x por segundo) */
@@ -14699,11 +14717,11 @@ document.addEventListener("click", function(e){
         g.restore();
       });
       if (!fadeGradFx){
-        fadeGradFx = g.createLinearGradient(0, FLOOR, 0, H);
+        fadeGradFx = g.createLinearGradient(0, GROUND_Y, 0, H);
         fadeGradFx.addColorStop(0, "rgba(10,4,20,0)");
         fadeGradFx.addColorStop(1, "rgba(10,4,20,.82)");
       }
-      g.fillStyle = fadeGradFx; g.fillRect(0, FLOOR, W, H - FLOOR);
+      g.fillStyle = fadeGradFx; g.fillRect(0, GROUND_Y, W, H - GROUND_Y);
       g.restore();
     }
 
