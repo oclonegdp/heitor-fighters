@@ -3682,7 +3682,100 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
   if (useEclipse) drawEclipseWings(ctx, h, scale, t, atkS);
   var baseX = -w * wSquash * (sitting ? .5 : ANCHOR[anchorId][effPose]);
   var rigHeadPoint = null;   /* onde um ponto da cabeca foi parar no esqueleto */
-  if ((walking || crE > .02) && !sitting && pose !== "ko" && !(fallP > 0)){
+  if (walking && crE <= .02 && !sitting && pose !== "ko" && !(fallP > 0)){
+    /* ===== ANDANDO FIRME, TIPO JOGO DE LUTA =====
+       Nada de corpo mole nem "asa batendo": antes o pedaco do
+       braco era METADE do desenho (braco + capa + costas) e
+       girava 24 graus pra cada lado — era isso que parecia asa.
+       Agora o corpo e humano e firme: cabeca e tronco sao uma
+       peca rigida, inclinada pouquinho na direcao do andar e
+       quicando leve a cada passo, e cada BRACO e uma peca
+       separada presa no ombro, em guarda (cotovelo dobrado,
+       perto do corpo, igual ao desenho), balancando so uns
+       4 graus pra cada lado, um em fase oposta ao outro e ao
+       pe do mesmo lado, igual gente andando — grudado no
+       corpo, sem abrir como asa. As pecas se sobrepoem no
+       tronco, entao nao abre buraco nenhum. E as PERNAS dao o
+       passo: um pe levanta, passa pra frente (ou pra tras,
+       andando pra tras) e pousa no chao, alternando com o
+       outro — passo visivel, sem deslizar com o pe parado. A
+       perna e rigida: so gira uns 2 graus no quadril, junta
+       nenhuma entorta. */
+    var wsw = drawIm.naturalWidth || drawIm.width, wsh = drawIm.naturalHeight || drawIm.height;
+    var WW = w * wSquash, WH = h * squash, wx0 = baseX, wy0 = -WH;
+    var wpy = c.id === "sukuna" ? .68 : .56;                  /* altura do quadril (Sukuna e chibi) */
+    var ws = stepSin, wc = stepCos;                           /* fase do passo */
+    var wBob = -(0.5 - 0.5 * Math.cos(2 * (walkP || 0))) * h * .01 * wAmt;  /* quadril quica leve */
+    var wLean = (wDir * .035 + ws * wDir * .012) * wAmt;      /* tronco estavel, inclinado ~2 graus */
+    var wStride = ws * wDir * h * .10 * wAmt;                 /* tamanho do passo */
+    /* pe que esta passando levanta; o outro fica plantado no chao
+       empurrando o corpo — alternando a cada meio ciclo */
+    var wLiftB = Math.pow(Math.max(0, wc), .8) * h * .055 * wAmt;
+    var wLiftF = Math.pow(Math.max(0, -wc), .8) * h * .055 * wAmt;
+    var wPelvisX = wx0 + .50 * WW, wPelvisY = wy0 + wpy * WH;
+    var wPiece = function(fx, fy, fw, fh, dx, dy, rot){
+      ctx.save();
+      ctx.translate(wPelvisX + dx, wPelvisY + dy);
+      ctx.rotate(rot);
+      ctx.drawImage(drawIm, wsw * fx, wsh * fy, wsw * fw, wsh * fh,
+        (fx - .50) * WW, (fy - wpy) * WH, fw * WW, fh * WH);
+      ctx.restore();
+    };
+    /* as pernas so aparecem da cintura pra baixo: o recorte da
+       perna tambem carrega ponta de espada, saia, capa e folha
+       na altura da cintura, e isso fica firme com o tronco
+       (faixa da cintura abaixo), nao viajando com o passo —
+       senao a espada do Heitor da Luz duplicava. O passo, o pe
+       que levanta e o que pousa nao mudam nada. */
+    ctx.save();
+    ctx.translate(wPelvisX, wPelvisY + wBob);
+    ctx.rotate(wLean);
+    ctx.beginPath();
+    ctx.rect(-WW, .08 * WH, WW * 2, WH);                      /* da linha da cintura pra baixo */
+    ctx.clip();
+    ctx.rotate(-wLean);
+    ctx.translate(-wPelvisX, -(wPelvisY + wBob));
+    wPiece(0, wpy - .02, .52, 1.02 - wpy, wStride, wBob - wLiftB, -ws * wDir * .04 * wAmt);   /* perna de tras dando o passo */
+    wPiece(.48, wpy - .02, .52, 1.02 - wpy, -wStride, wBob - wLiftF, ws * wDir * .04 * wAmt); /* perna da frente alternando */
+    ctx.restore();
+    /* a espada de luz fica presa na mao/tronco, nao na perna:
+       redesenha a faixa da lamina firme com o tronco por cima */
+    if (setId === "luz" && !useEclipse)
+      wPiece(.30, wpy - .02, .70, .24, 0, wBob, wLean);
+    /* BRACOS SEPARADOS, presos no ombro: cada um gira so uns
+       4 graus em volta da junta do ombro (que acompanha a
+       inclinacao do tronco), em fases opostas — o braco da
+       frente vai pra frente quando a perna de tras da o passo,
+       igual andar de gente. O recorte de cada braco sobrepoe o
+       tronco no meio e o tronco cobre o miolo, entao o braco
+       fica grudado no corpo: nao abre como asa nem deixa
+       buraco. O de tras desenha atras do tronco e o da frente
+       na frente, igual no desenho. */
+    var wNy = c.id === "sukuna" ? .40 : .24;                  /* altura do pescoco (Sukuna e chibi) */
+    var wShy = c.id === "sukuna" ? .46 : .30;                 /* altura da junta do ombro */
+    var wSwing = ws * wDir * .075 * wAmt;                     /* balanco do braco: ~4 graus pra cada lado */
+    var wArm = function(fx, fw, pvx, rot){
+      var ox = (pvx - .50) * WW, oy = (wShy - wpy) * WH;      /* ombro em relacao ao quadril */
+      var lc = Math.cos(wLean), ls = Math.sin(wLean);
+      ctx.save();
+      ctx.translate(wPelvisX + ox * lc - oy * ls,             /* junta do ombro seguindo o tronco */
+                    wPelvisY + wBob + ox * ls + oy * lc);
+      ctx.rotate(rot);                                        /* gira so no ombro, cotovelo dobrado firme */
+      ctx.drawImage(drawIm, wsw * fx, wsh * (wNy - .02), wsw * fw, wsh * (wpy - wNy),
+        (fx - pvx) * WW, (wNy - .02 - wShy) * WH, fw * WW, (wpy - wNy) * WH);
+      ctx.restore();
+    };
+    wArm(0, .52, .40, wLean + wSwing);                        /* braco de tras, atras do tronco */
+    wPiece(.34, wNy - .02, .32, wpy - wNy + .10, 0, wBob, wLean);   /* tronco firme: cobre o miolo, sem buraco */
+    wPiece(0, 0, 1, wNy + .04, 0, wBob, wLean);               /* cabeca firme no pescoco */
+    wArm(.48, .52, .60, wLean - wSwing);                      /* braco da frente, fase oposta ao de tras */
+    wPiece(0, wpy - .02, 1, .10, 0, wBob, wLean);             /* faixa da cintura firme com o tronco: espada, saia e capa nao viajam com a perna */
+    rigHeadPoint = function(fx, fy){   /* ponto da cabeca seguindo o tronco firme */
+      var ox = (fx - .50) * WW, oy = (fy - wpy) * WH;
+      var hc = Math.cos(wLean), hs = Math.sin(wLean);
+      return { x: wPelvisX + ox * hc - oy * hs, y: wPelvisY + wBob + ox * hs + oy * hc };
+    };
+  } else if ((walking || crE > .02) && !sitting && pose !== "ko" && !(fallP > 0)){
     /* ===== ESQUELETO INVISIVEL (rig de ossos) =====
        Por dentro do desenho tem um esqueleto que ninguem ve na
        tela: pes, quadril, coluna, pescoco/cabeca e ombros/bracos.
@@ -3691,9 +3784,11 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
        se separam do tronco; as pernas ligam o quadril ao pe
        plantado no chao. Parado, o esqueleto esta na pose do
        desenho e os pedacos encaixam identicos ao sprite.
-       ANDANDO: bracos e pernas alternam (braco da frente vai pra
-       frente quando a perna de tras vai), o pe levanta a cada
-       passo e o quadril quica pouquinho.
+       ANDANDO (so na transicao pro agachado; o andar normal e
+       o bloco acima, com os bracos separados no ombro): bracos
+       em guarda balancam poucos
+       graus alternando, o pe levanta passando pra frente, pousa
+       e empurra plantado, alternando com o outro.
        AGACHADO (tipo Street Fighter): o quadril desce, os joelhos
        dobram (a perna encurta com o pe plantado), a COLUNA fica
        RETA inclinada so uns 17 graus pra frente, a cabeca
@@ -3702,7 +3797,7 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
     var sw = drawIm.naturalWidth || drawIm.width, sh = drawIm.naturalHeight || drawIm.height;
     var Wd = w * wSquash, Hd = h * squash, x0 = baseX, y0 = -Hd;
     var e = crE, wa = wAmt * (1 - e);
-    var sp = stepSin * wDir, cp = stepCos * wDir;
+    var sp = stepSin * wDir;
     /* proporcoes do esqueleto (fracao da altura do desenho):
        o Sukuna miniatura e chibi — cabecao, pescoco e quadril
        bem mais embaixo que os outros lutadores */
@@ -3710,10 +3805,10 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
     var ny = c.id === "sukuna" ? .40 : .24;                       /* altura da junta do pescoco */
     var shy = c.id === "sukuna" ? .46 : .30;                      /* altura das juntas dos ombros */
     /* --- juntas do esqueleto --- */
-    var bobY = -Math.abs(stepCos) * h * .02 * wa;                 /* quadril quica a cada passo */
+    var bobY = -Math.abs(stepCos) * h * .012 * wa;                 /* quadril quica a cada passo */
     var pelvis = { x: x0 + .50 * Wd - h * .012 * e + sp * h * .012 * wa,
                    y: y0 + py * Hd + h * (1 - py) * .31 * e + bobY + Math.sin(t * 7) * h * .006 * e };
-    var spineAng = .30 * e + (wDir * .06 - sp * .05) * wa;        /* coluna reta: no maximo ~17 graus */
+    var spineAng = .30 * e + (wDir * .035 - sp * .012) * wa;        /* coluna reta: no maximo ~17 graus */
     var spineSquash = 1 - .07 * e;                                /* coluna comprime so um pouquinho */
     var ca = Math.cos(spineAng), sa = Math.sin(spineAng);
     var spinePoint = function(fx, fy){   /* ponto do tronco seguindo a coluna */
@@ -3732,8 +3827,8 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
     var pa = Math.cos(pelvisAng), ps = Math.sin(pelvisAng);
     var hipB = { x: pelvis.x - .06 * Wd * pa, y: pelvis.y - .06 * Wd * ps };
     var hipF = { x: pelvis.x + .06 * Wd * pa, y: pelvis.y + .06 * Wd * ps };
-    var footB = { x: x0 + .44 * Wd + sp * h * .075 * wa, y: -Math.max(0, -cp) * h * .05 * wa };
-    var footF = { x: x0 + .56 * Wd - sp * h * .075 * wa, y: -Math.max(0, cp) * h * .05 * wa };
+    var footB = { x: x0 + .44 * Wd + sp * h * .10 * wa, y: -Math.pow(Math.max(0, stepCos), .8) * h * .055 * wa };   /* levanta passando pra frente, pousa e empurra plantado */
+    var footF = { x: x0 + .56 * Wd - sp * h * .10 * wa, y: -Math.pow(Math.max(0, -stepCos), .8) * h * .055 * wa };  /* alternando com o outro pe */
     /* desenha um pedaco do sprite preso numa junta do esqueleto */
     var bone = function(fx, fy, fw, fh, pvx, pvy, j, rot, sy){
       ctx.save();
@@ -3753,12 +3848,12 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
         Math.atan2(-dx, dy) + kneeOut, len / ((1 - py) * Hd));
     };
     leg(0, .44, hipB, footB, -.03 * e);                           /* perna de tras */
-    bone(0, ny, .50, py + .04 - ny, .40, shy, shB, spineAng + sp * .42 * wa + .06 * e, 1);   /* braco de tras */
+    bone(0, ny, .50, py + .04 - ny, .40, shy, shB, spineAng + sp * .07 * wa + .06 * e, 1);   /* braco de tras em guarda: balanco de poucos graus, nunca asa */
     leg(.44, .56, hipF, footF, .03 * e);                          /* perna da frente */
     bone(.22, py - .10, .56, .20, .50, py, pelvis, pelvisAng, 1 - .08 * e);                  /* quadril: tampa a junta */
     bone(.36, ny - .04, .28, py - ny + .12, .50, py, pelvis, spineAng, spineSquash);         /* tronco na coluna reta */
     bone(0, 0, 1, ny + (c.id === "sukuna" ? .01 : .03), .50, ny, neck, headAng, 1);          /* cabeca no pescoco */
-    bone(.50, ny, .50, py + .04 - ny, .60, shy, shF, spineAng - sp * .42 * wa + .15 * e, 1); /* braco da frente em guarda */
+    bone(.50, ny, .50, py + .04 - ny, .60, shy, shF, spineAng - sp * .07 * wa + .15 * e, 1); /* braco da frente em guarda, cotovelo dobrado perto do corpo */
   } else {
     ctx.drawImage(drawIm, baseX, -h * squash, w * wSquash, h * squash);
   }
@@ -12386,11 +12481,14 @@ function updateFighter(f, dt){
   f._lastX = f.x;
   var canWalk = f.pose === "idle" && f.air <= 0 && f.hp > 0 && f.dashT <= 0 && !f.blocking;
   if (canWalk && Math.abs(walkDx) > .4 && Math.abs(walkDx) < 42){
-    var prevStep = Math.floor((f.walkP || 0) / Math.PI);
-    f.walkP = (f.walkP || 0) + Math.abs(walkDx) / 165 * Math.PI * 2;
+    var prevStep = Math.floor(((f.walkP || 0) - Math.PI / 2) / Math.PI);
+    /* ciclo de 118px no chao = o tamanho do passo desenhado
+       (pe vai e volta ~59px): o pe plantado acompanha o chao
+       sem deslizar, igual andar de verdade */
+    f.walkP = (f.walkP || 0) + Math.abs(walkDx) / 118 * Math.PI * 2;
     f.walkDir = (walkDx > 0 ? 1 : -1) * f.dir;   /* +1 andando pra frente, -1 pra tras */
     f.walkAmt = Math.min(1, (f.walkAmt || 0) + dt * 9);
-    if (Math.floor(f.walkP / Math.PI) !== prevStep && f.walkAmt > .35)
+    if (Math.floor((f.walkP - Math.PI / 2) / Math.PI) !== prevStep && f.walkAmt > .35)   /* poeira quando o pe POUSA */
       burst(f.x - Math.sign(walkDx) * 30, GROUND_Y - 3, "#cdb8ea", 3, 70);  /* poeira do passo */
   } else {
     f.walkAmt = Math.max(0, (f.walkAmt || 0) - dt * 7);   /* para suave, sem travar seco */
