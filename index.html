@@ -2409,6 +2409,61 @@
     .cd-veil{font-size:21px}
     .mp-btn .cd-veil{font-size:18px}
   }
+  /* ===== MULTIPLAYER ONLINE (sala com codigo, cada um na sua tela) ===== */
+  #onlineBtn{background:linear-gradient(180deg,#00c2a8,#0a5fd9);box-shadow:0 8px 0 #063a5e,0 18px 36px rgba(0,194,168,.35)}
+  #onlineLobby{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+    background:rgba(5,3,14,.88);padding:10px;overflow:auto}
+  #onlineLobby.show{display:flex}
+  .ol-panel{width:min(920px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,#1d1236,#0d0820);
+    border:3px solid #00c2a8;border-radius:18px;padding:16px 18px;color:#fff;
+    box-shadow:0 24px 60px rgba(0,0,0,.7)}
+  .ol-panel h2{margin:0 0 4px;font-family:"Anton",sans-serif;letter-spacing:1px;font-size:clamp(22px,4vw,34px);text-align:center}
+  .ol-sub{text-align:center;color:#bfefff;margin:0 0 12px;font-weight:700}
+  .ol-status{text-align:center;font-weight:900;color:#ffd23e;min-height:24px;margin:8px 0;font-size:clamp(15px,2.4vw,19px)}
+  .ol-code{font-family:"Press Start 2P",monospace;font-size:clamp(30px,7vw,52px);letter-spacing:8px;text-align:center;
+    color:#7ee7ff;text-shadow:0 4px 0 #063a5e;margin:6px 0}
+  .ol-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+  .ol-btn{border:3px solid #fff;border-radius:12px;padding:12px 20px;font-weight:900;font-size:17px;color:#fff;cursor:pointer;
+    background:linear-gradient(180deg,#00c2a8,#0a5fd9);box-shadow:0 6px 0 rgba(0,0,0,.5)}
+  .ol-btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.5)}
+  .ol-btn:disabled{opacity:.45;cursor:default}
+  .ol-btn.gold{background:linear-gradient(180deg,#ffd23e,#ff5a1f);color:#2a0010}
+  .ol-btn.gold.ready{background:linear-gradient(180deg,#39ff6a,#0a9d4d);color:#04240f}
+  .ol-btn.plain{background:linear-gradient(180deg,#4a356e,#241543)}
+  .ol-input{font-family:"Press Start 2P",monospace;font-size:24px;letter-spacing:6px;text-align:center;text-transform:uppercase;
+    width:190px;padding:12px 8px;border-radius:12px;border:3px solid #7ee7ff;background:#0a0620;color:#fff}
+  .ol-players{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+  .ol-player{flex:1 1 220px;max-width:360px;border:3px solid #4a356e;border-radius:14px;padding:10px;text-align:center;background:rgba(255,255,255,.05)}
+  .ol-player.me{border-color:#35c4ff}.ol-player.foe{border-color:#ff4d6d}
+  .ol-player b{display:block;font-size:17px}.ol-player small{color:#cdb8ea;font-weight:700}
+  .ol-player .ol-ready-tag{color:#39ff6a;font-weight:900}
+  .ol-label{font-weight:900;color:#ffe9a8;margin:12px 0 6px;text-align:center}
+  .ol-chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .ol-char{border:3px solid #4a356e;border-radius:12px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;
+    padding:6px 4px;font-weight:900;font-size:13px}
+  .ol-char img{width:100%;height:74px;object-fit:contain;pointer-events:none}
+  .ol-char.sel{border-color:#ffd23e;background:rgba(255,210,62,.18);box-shadow:0 0 16px rgba(255,170,0,.55)}
+  .ol-char.foe-sel{border-color:#ff4d6d}
+  .ol-maps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .ol-map{border:3px solid #4a356e;border-radius:12px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;
+    padding:10px 14px;font-weight:900}
+  .ol-map.sel{border-color:#ffd23e;background:rgba(255,210,62,.18)}
+  .ol-map:disabled{opacity:.55;cursor:default}
+
+  /* sete botoes no menu: numero do setimo + rotulos longos cabendo */
+  .home-btn:nth-child(7)::after{content:"07"}
+  #onlineBtn,#multiBtn{font-size:clamp(15px,1.55vw,20px)}
+  @media(orientation:landscape) and (min-width:700px),
+         (orientation:portrait) and (max-width:900px){
+    #settingsBtn{grid-column:span 3}
+  }
+  @media(orientation:landscape) and (max-height:620px),
+         (orientation:portrait) and (max-width:900px){
+    .home-btns{grid-template-rows:repeat(3,minmax(0,1fr))}
+    .home-btn{font-size:min(clamp(11px,2cqw,18px),calc(var(--fitH) * .05));padding:4px 34px 4px 10px}
+    #onlineBtn,#multiBtn{font-size:min(clamp(10px,1.8cqw,16px),calc(var(--fitH) * .045))}
+    .home-btn::after{right:9px}
+  }
 </style>
 </head>
 <body>
@@ -2452,7 +2507,8 @@
     <p id="accountNotice" role="status" hidden></p>
     <div class="home-btns">
       <button class="home-btn" id="playBtn">Jogar<small>Partida clássica — vença 2 rounds</small></button>
-      <button class="home-btn" id="multiBtn">Multiplayer<small>2 jogadores no mesmo aparelho</small></button>
+      <button class="home-btn" id="onlineBtn">Multiplayer Online<small>Sala com código · amigo em outro aparelho</small></button>
+      <button class="home-btn" id="multiBtn">Multiplayer Local<small>2 jogadores no mesmo aparelho</small></button>
       <button class="home-btn" id="teamBtn">2 VS 2<small>Revezamento em equipe</small></button>
       <button class="home-btn" id="trainingBtn">Modo Treino<small>Pratique golpes e combos</small></button>
       <button class="home-btn" id="shopBtn">Loja<small>Skins e ícones de jogador</small></button>
@@ -2460,6 +2516,43 @@
     </div>
     <p class="rotate-hint">Experiência em tela cheia, na horizontal</p>
   </section>
+
+<!-- MULTIPLAYER ONLINE: sala com codigo (Supabase Realtime) -->
+  <div id="onlineLobby" role="dialog" aria-label="Multiplayer online: criar ou entrar numa sala com código">
+    <div class="ol-panel">
+      <h2>🌐 MULTIPLAYER ONLINE</h2>
+      <p class="ol-sub">Um cria a sala e passa o código. O amigo entra com o código, de outro aparelho. Cada um joga na sua tela, só com os seus controles!</p>
+      <div id="olHome">
+        <div class="ol-row">
+          <button class="ol-btn" id="olCreateBtn" type="button">➕ CRIAR SALA</button>
+        </div>
+        <div class="ol-label">— ou entra na sala do amigo —</div>
+        <div class="ol-row">
+          <input class="ol-input" id="olCodeInput" maxlength="4" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" aria-label="Código da sala, 4 letras">
+          <button class="ol-btn gold" id="olJoinBtn" type="button">ENTRAR NA SALA</button>
+        </div>
+      </div>
+      <div id="olRoom" hidden>
+        <div class="ol-label" id="olCodeLabel">Código da sala — passa pro seu amigo:</div>
+        <div class="ol-code" id="olCode">----</div>
+        <div class="ol-players">
+          <div class="ol-player me"><b id="olMeName">Você</b><small id="olMeChar">—</small><div id="olMeReady"></div></div>
+          <div class="ol-player foe"><b id="olFoeName">Esperando amigo…</b><small id="olFoeChar">—</small><div id="olFoeReady"></div></div>
+        </div>
+        <div class="ol-label">Escolha seu lutador:</div>
+        <div class="ol-chars" id="olChars"></div>
+        <div class="ol-label" id="olMapLabel">Mapa (quem criou a sala escolhe):</div>
+        <div class="ol-maps" id="olMaps"></div>
+        <div class="ol-row">
+          <button class="ol-btn gold" id="olReadyBtn" type="button">✅ ESTOU PRONTO!</button>
+        </div>
+      </div>
+      <p class="ol-status" id="olStatus" aria-live="polite"></p>
+      <div class="ol-row">
+        <button class="ol-btn plain" id="olCloseBtn" type="button">⬅ Voltar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- CONFIGURAÇÕES -->
   <section id="settings" style="display:none">
@@ -5375,8 +5468,8 @@ function beginRound(){
     markTintAlt();
     refreshTeamHudNames();
   } else {
-    P = makeFighter(visualId(P), 250, 1, true);
-    C = makeFighter(visualId(C), 710, -1, multiMode);
+    P = makeFighter(P.c.id, 250, 1, true);   /* identidade de verdade (Kyo copiando continua Kyo) */
+    C = makeFighter(C.c.id, 710, -1, multiMode);
     C.team = 1;
     P.role = multiMode ? "Jogador 1" : "Você";
     C.role = multiMode ? "Jogador 2" : "Inimigo";
@@ -6273,7 +6366,9 @@ function dealDamage(att, def, dmg, label, gainMult, poison, unavoidable, atkKey,
     var chip = Math.max(1, Math.round(dmg * .15));
     def.hp = Math.max(0, def.hp - chip);
     def.blockFlash = 1;
-    def.vx = att.dir * 95;                       /* so um empurraozinho */
+    def.vx = att.dir * 175;                      /* empurrao da defesa: abre espaco */
+    att.x = Math.max(80, Math.min(W - 80, att.x - att.dir * 12));  /* quem bateu recua tambem (sai do canto) */
+    def.cooldown = Math.max(def.cooldown, .16);  /* blockstun: segura um instante no escudo */
     att.energy = Math.min(100, att.energy + chip * .8);
     def.energy = Math.min(100, def.energy + 4);  /* defender bem enche energia */
     fillTrans(att, chip * 1.2); fillTrans(def, 3);   /* lutando enche a barra amarela */
@@ -14050,9 +14145,9 @@ function tryPlayerMove(move, f){
   }
   var isAtk = ["fwd","back","up","down","punch"].indexOf(move) >= 0;
   if (isAtk && fightState === "fight" && !domainClash && !f.blocking &&
-      f.hp > 0 && f.stun <= 0 && f.cooldown <= .42 && (f.cooldown > 0 || hitstop > 0)){
+      f.hp > 0 && f.stun <= 0 && f.cooldown <= .6 && (f.cooldown > 0 || hitstop > 0)){
     f.bufferedMove = move;                     /* guarda: sai no 1º frame livre */
-    f.bufferedUntil = performance.now() + 500;
+    f.bufferedUntil = performance.now() + 650;
     return;
   }
   doMove(f, move);
@@ -14634,6 +14729,7 @@ document.addEventListener("keydown", function(e){
     if (e.key === "t" || e.key === "T") $("trainingBtn").click();
     if (e.key === "2") $("teamBtn").click();
     if (e.key === "m" || e.key === "M") $("multiBtn").click();
+    if (e.key === "o" || e.key === "O") $("onlineBtn").click();
     if (e.key === "c" || e.key === "C") $("settingsBtn").click();
     if (e.key === "l" || e.key === "L") $("shopBtn").click();
     return;
@@ -14646,9 +14742,10 @@ document.addEventListener("keydown", function(e){
     return;
   }
   if (fightState === "menu"){
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight"){
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight" ||
+        e.key === "a" || e.key === "A" || e.key === "d" || e.key === "D"){
       var charOrder = CHAR_IDS;
-      var cDir = e.key === "ArrowRight" ? 1 : charOrder.length - 1;
+      var cDir = (e.key === "ArrowRight" || e.key === "d" || e.key === "D") ? 1 : charOrder.length - 1;
       var stepId = stepIds()[menuStep - 1];
       if (stepId === "step1") selectChar(charOrder[(charOrder.indexOf(selected) + cDir) % charOrder.length]);
       else if (stepId === "stepPartner") selectPartner(charOrder[(charOrder.indexOf(selectedPartner) + cDir) % charOrder.length]);
@@ -14657,7 +14754,7 @@ document.addEventListener("keydown", function(e){
       else {
         var order = ["dominio", "lua", "escola", "shinjuku"];
         var idx = order.indexOf(selectedMap);
-        selectMap(order[(idx + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length]);
+        selectMap(order[(idx + ((e.key === "ArrowRight" || e.key === "d" || e.key === "D") ? 1 : order.length - 1)) % order.length]);
       }
     }
     if (e.key === "Enter" || e.key === " "){
@@ -15620,6 +15717,718 @@ document.addEventListener("click", function(e){
   if (document.readyState === "complete") bootAccount();
   else window.addEventListener("load", bootAccount);
   refreshAccountUI();
+})();
+</script>
+<script>
+/* ============================================================
+   MULTIPLAYER ONLINE — sala com codigo (Supabase Realtime)
+   ------------------------------------------------------------
+   Padrao classico de jogo online com codigo de sala:
+   - Um jogador CRIA A SALA e recebe um codigo de 4 letras.
+   - O amigo ENTRA NA SALA digitando o codigo (vale logado com
+     Gmail, como visitante ou sem conta: o canal e publico).
+   - Quem criou e o Jogador 1 (esquerda) e e a AUTORIDADE do
+     estado: ele manda a foto da luta (vida, energia, posicao,
+     rounds, K.O.) e a tela do amigo obedece essa foto.
+   - Quem entrou e o Jogador 2 (direita).
+   - Cada um joga NA SUA TELA, so com os controles dele (um
+     analogico + os botoes dele, igual ao modo contra o
+     computador). Nunca aparecem os controles dos dois.
+   - Os comandos de cada um (golpe, defesa, dominio, forma,
+     andar/pular/agachar) viajam por Broadcast e sao executados
+     no boneco certo nas duas telas.
+   - Presence avisa quando o amigo entra e quando ele sai.
+   O multiplayer LOCAL (mesmo aparelho) continua existindo,
+   separado, no botao dele.
+   ============================================================ */
+(function(){
+  var SUPABASE_URL = "https://ndexlgkhsxydwhlvusvv.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_o_q987mNZAC87-ylW_kKhQ_1_2Bd07D";
+  var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+  var online = false;        /* partida online rolando (lobby ou luta) */
+  var inFight = false;       /* luta online comecou */
+  var isHost = false;        /* dono da sala = Jogador 1 = autoridade */
+  var roomCode = "";
+  var sb = null, channel = null, subscribed = false;
+  var myId = "p" + Math.random().toString(36).slice(2, 10);
+  var myChar = (typeof selected !== "undefined" && selected) || "heitor";
+  var myReady = false, myMap = (typeof selectedMap !== "undefined" && selectedMap) || "dominio";
+  var peer = null;           /* {id,name,char,ready,map,role} */
+  var peerSeenAt = 0, joinTimer = null, syncTimer = null;
+  var applyingRemote = false;
+  var rematchMe = false, rematchPeer = false;
+  var savedRemoteSkin = null; /* {id, skin} pra devolver depois */
+  var lastAnalogSent = "";
+  var startToken = 0;
+
+  function el(id){ return document.getElementById(id); }
+  function myName(){
+    var n = el("playerName");
+    var t = n ? n.textContent.trim() : "";
+    return t && t !== "Jogador" ? t : (isHost ? "Jogador 1" : "Visitante");
+  }
+  function localFighter(){ return isHost ? P : C; }
+  function remoteFighter(){ return isHost ? C : P; }
+  function setStatus(t){ var s = el("olStatus"); if (s) s.textContent = t || ""; }
+  function send(payload){
+    if (!channel || !subscribed) return;
+    try { channel.send({ type: "broadcast", event: "hf", payload: payload }); } catch (e) {}
+  }
+  function lobbyPayload(){
+    return { t: "lobby", id: myId, role: isHost ? "host" : "guest",
+             name: myName(), char: myChar, ready: myReady, map: myMap,
+             skin: (typeof equippedSkin !== "undefined" && equippedSkin[myChar]) || "normal" };
+  }
+  function trackPresence(){
+    if (!channel || !subscribed) return;
+    try { channel.track(lobbyPayload()); } catch (e) {}
+  }
+  function announce(){ send(lobbyPayload()); trackPresence(); }
+
+  /* ---------- tela da sala ---------- */
+  function buildLobby(){
+    var chars = el("olChars"); chars.innerHTML = "";
+    CHAR_IDS.forEach(function(id){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "ol-char"; b.dataset.char = id;
+      b.setAttribute("aria-label", "Escolher " + charDisplayName(id));
+      var img = document.createElement("img");
+      img.src = idleSpriteSrc(id); img.alt = "";
+      b.appendChild(img);
+      var s = document.createElement("span"); s.textContent = charDisplayName(id);
+      b.appendChild(s);
+      b.addEventListener("click", function(){
+        myChar = id; myReady = false; beep(660, .1, "square", .05);
+        refreshLobby(); announce();
+      });
+      chars.appendChild(b);
+    });
+    var maps = el("olMaps"); maps.innerHTML = "";
+    Object.keys(MAP_NAMES).forEach(function(id){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "ol-map"; b.dataset.map = id;
+      b.textContent = MAP_NAMES[id];
+      b.addEventListener("click", function(){
+        if (!isHost) return;
+        myMap = id; beep(587, .1, "square", .05);
+        refreshLobby(); announce();
+      });
+      maps.appendChild(b);
+    });
+  }
+  function refreshLobby(){
+    el("olCode").textContent = roomCode || "----";
+    el("olCodeLabel").textContent = isHost
+      ? "Código da sala — passa pro seu amigo entrar:"
+      : "Você entrou na sala:";
+    el("olMeName").textContent = "Você (" + (isHost ? "Jogador 1 · esquerda" : "Jogador 2 · direita") + ")";
+    el("olMeChar").textContent = charDisplayName(myChar);
+    el("olMeReady").innerHTML = myReady ? "<span class='ol-ready-tag'>PRONTO! ✅</span>" : "";
+    el("olFoeName").textContent = peer
+      ? (peer.name || "Amigo") + " (" + (isHost ? "Jogador 2 · direita" : "Jogador 1 · esquerda") + ")"
+      : "Esperando amigo…";
+    el("olFoeChar").textContent = peer && peer.char ? charDisplayName(peer.char) : "—";
+    el("olFoeReady").innerHTML = peer && peer.ready ? "<span class='ol-ready-tag'>PRONTO! ✅</span>" : "";
+    var shownMap = isHost ? myMap : (peer && peer.map) || myMap;
+    el("olMapLabel").textContent = isHost
+      ? "Mapa (você criou a sala, você escolhe):"
+      : "Mapa (quem criou a sala escolhe): " + (MAP_NAMES[shownMap] || shownMap);
+    Array.prototype.forEach.call(el("olChars").children, function(b){
+      b.classList.toggle("sel", b.dataset.char === myChar);
+      b.classList.toggle("foe-sel", !!(peer && peer.char === b.dataset.char && peer.char !== myChar));
+    });
+    Array.prototype.forEach.call(el("olMaps").children, function(b){
+      b.classList.toggle("sel", b.dataset.map === shownMap);
+      b.disabled = !isHost;
+    });
+    var rb = el("olReadyBtn");
+    rb.textContent = myReady ? "✅ PRONTO! (toca pra cancelar)" : "✅ ESTOU PRONTO!";
+    rb.classList.toggle("ready", myReady);
+    if (!peer)
+      setStatus(isHost
+        ? "⏳ Esperando amigo entrar com o código " + roomCode + "…"
+        : "⏳ Conectando na sala " + roomCode + "…");
+    else if (myReady && peer.ready)
+      setStatus("🎮 Os dois prontos! Começando a luta…");
+    else if (peer.ready)
+      setStatus("🎉 Amigo entrou e já está PRONTO! Escolhe seu lutador e aperta ESTOU PRONTO!");
+    else if (myReady)
+      setStatus("🎉 Amigo entrou! Esperando ele ficar pronto…");
+    else
+      setStatus("🎉 Amigo entrou! Cada um escolhe seu lutador e aperta ESTOU PRONTO!");
+  }
+  function openLobby(){
+    buildLobby();
+    el("onlineLobby").classList.add("show");
+    el("olHome").hidden = !!channel;
+    el("olRoom").hidden = !channel;
+    if (!channel) setStatus("");
+    else refreshLobby();
+  }
+  function closeLobby(){ el("onlineLobby").classList.remove("show"); }
+
+  /* ---------- entrar / sair da sala ---------- */
+  function ensureClient(){
+    if (sb) return true;
+    if (!window.supabase || !window.supabase.createClient) return false;
+    try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+    catch (e) { sb = null; return false; }
+    return true;
+  }
+  function joinRoom(code, host){
+    if (!ensureClient()){
+      setStatus("⚠ Sem conexão com o servidor online agora. Confere a internet e tenta de novo!");
+      return;
+    }
+    leaveRoom(true);
+    online = true; isHost = host; roomCode = code;
+    myReady = false; peer = null; inFight = false;
+    rematchMe = rematchPeer = false;
+    el("olHome").hidden = true; el("olRoom").hidden = false;
+    refreshLobby();
+    setStatus("⏳ Conectando na sala " + code + "…");
+    channel = sb.channel("hf-sala-" + code, {
+      config: { broadcast: { self: false }, presence: { key: myId } }
+    });
+    channel.on("broadcast", { event: "hf" }, function(msg){ onMessage(msg.payload || {}); });
+    channel.on("presence", { event: "sync" }, onPresenceSync);
+    channel.on("presence", { event: "leave" }, function(ev){
+      var left = (ev && ev.leftPresences) || [];
+      left.forEach(function(p){ if (peer && p.id === peer.id) onPeerLeft(); });
+    });
+    channel.subscribe(function(status){
+      if (status === "SUBSCRIBED"){
+        subscribed = true;
+        announce(); refreshLobby();
+        if (!isHost){
+          /* entrou numa sala que nao existe? avisa e volta */
+          clearTimeout(joinTimer);
+          joinTimer = setTimeout(function(){
+            if (online && !isHost && !peer){
+              setStatus("⚠ Sala " + roomCode + " não encontrada. Confere o código com seu amigo!");
+              leaveRoom(true);
+              el("olHome").hidden = false; el("olRoom").hidden = true;
+            }
+          }, 3500);
+        }
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT"){
+        setStatus("⚠ Não deu pra conectar na sala. Tenta de novo!");
+      }
+    });
+    startSyncLoop();
+  }
+  function leaveRoom(quiet){
+    clearTimeout(joinTimer);
+    if (channel){
+      try { channel.untrack(); } catch (e) {}
+      try { sb.removeChannel(channel); } catch (e) {}
+    }
+    channel = null; subscribed = false; peer = null;
+    online = false; inFight = false; myReady = false;
+    rematchMe = rematchPeer = false;
+    restoreRemoteSkin();
+    if (!quiet) setStatus("");
+  }
+  function onPresenceSync(){
+    if (!channel) return;
+    var state = channel.presenceState();
+    var others = [];
+    Object.keys(state).forEach(function(k){
+      (state[k] || []).forEach(function(p){
+        if (p.id && p.id !== myId && p.role !== (isHost ? "host" : "guest")) others.push(p);
+      });
+    });
+    var found = null;
+    others.forEach(function(p){ if (peer && p.id === peer.id) found = p; });
+    if (!found) found = others[0] || null;
+    if (found){
+      var wasPeer = !!peer;
+      peer = found; peerSeenAt = Date.now();
+      clearTimeout(joinTimer);
+      if (!wasPeer && !inFight){ beep(880, .15, "square", .06); announce(); }
+      if (!inFight) refreshLobby();
+      maybeStart();
+    } else if (peer){
+      onPeerLeft();
+    }
+  }
+  function onPeerLeft(){
+    var wasInFight = inFight;
+    peer = null; rematchPeer = false;
+    if (!online) return;
+    if (wasInFight){
+      inFight = false;
+      showBanner("AMIGO SAIU!", "A conexão com o outro jogador caiu", 2200, hideBanner, "ko");
+      var m = el("msg");
+      if (m) m.textContent = "⚠ Seu amigo saiu da sala! Volta pro menu e cria outra sala pra jogar de novo.";
+      beep(220, .3, "square", .07);
+    } else {
+      myReady = false;
+      refreshLobby();
+      setStatus(isHost
+        ? "⚠ O amigo saiu. Esperando outro amigo entrar com o código " + roomCode + "…"
+        : "⚠ O dono da sala saiu. A sala fechou — cria uma sala nova!");
+      beep(220, .25, "square", .06);
+    }
+  }
+
+  /* ---------- comeco da luta (os dois ao mesmo tempo) ---------- */
+  function maybeStart(){
+    if (!isHost || inFight || !peer || !myReady || !peer.ready) return;
+    var payload = { t: "start", hostChar: myChar, guestChar: peer.char,
+      map: myMap, hostSkin: lobbyPayload().skin, guestSkin: peer.skin || "normal",
+      token: ++startToken };
+    send(payload);
+    setTimeout(function(){ beginOnlineFight(payload); }, 180);
+  }
+  function restoreRemoteSkin(){
+    if (savedRemoteSkin && typeof equippedSkin !== "undefined")
+      equippedSkin[savedRemoteSkin.id] = savedRemoteSkin.skin;
+    savedRemoteSkin = null;
+  }
+  function beginOnlineFight(d){
+    if (!online) return;
+    inFight = true; rematchMe = rematchPeer = false;
+    closeLobby();
+    trainingMode = false; teamMode = false; multiMode = false;
+    selected = d.hostChar;              /* Jogador 1 (esquerda) nas duas telas */
+    selectedEnemy = d.guestChar;        /* Jogador 2 (direita) nas duas telas */
+    selectedMap = d.map || "dominio";
+    /* skin do amigo aparece na minha tela (se for outro personagem) */
+    restoreRemoteSkin();
+    var remoteChar = isHost ? d.guestChar : d.hostChar;
+    var remoteSkin = isHost ? d.guestSkin : d.hostSkin;
+    var myOwnChar = isHost ? d.hostChar : d.guestChar;
+    if (remoteChar !== myOwnChar && remoteSkin && typeof equippedSkin !== "undefined"){
+      savedRemoteSkin = { id: remoteChar, skin: equippedSkin[remoteChar] };
+      equippedSkin[remoteChar] = remoteSkin;
+    }
+    startFight();
+    fixOnlineHud();
+  }
+  function fixOnlineHud(){
+    if (!online) return;
+    if (C) C.isPlayer = true;           /* ninguem e computador: sem IA dos dois lados */
+    if (P) P.role = "Jogador 1";
+    if (C) C.role = "Jogador 2";
+    var tagR = el("ptagR");
+    if (tagR){ tagR.textContent = "2P"; tagR.classList.remove("cpu"); }
+    var hint = el("tapHint");
+    if (hint) hint.textContent = isHost
+      ? "🌐 ONLINE · Você é o Jogador 1 (esquerda) · só os seus controles na sua tela!"
+      : "🌐 ONLINE · Você é o Jogador 2 (direita) · só os seus controles na sua tela!";
+    var vs = el("vsStage");
+    if (vs) vs.textContent = "Mapa: " + MAP_NAMES[selectedMap] +
+      " · 🌐 Multiplayer Online · sala " + roomCode;
+    if (!isHost && C){
+      var ld = el("lblDomain");
+      if (ld) ld.textContent = folhasFighter(C) ? "Sem domínio — só golpes físicos! 👊"
+        : C.c.specialName + " · 100";
+    }
+  }
+
+  /* ---------- mensagens do amigo ---------- */
+  function onMessage(d){
+    if (!d || d.id === myId) return;
+    if (d.t === "lobby"){
+      if (d.role === (isHost ? "host" : "guest")) return;   /* dois donos / dois convidados: ignora */
+      var wasPeer = !!peer;
+      peer = d; peerSeenAt = Date.now();
+      clearTimeout(joinTimer);
+      if (!wasPeer && !inFight){ beep(880, .15, "square", .06); announce(); }
+      if (!inFight) refreshLobby();
+      maybeStart();
+      return;
+    }
+    if (d.t === "bye"){ onPeerLeft(); return; }
+    if (d.t === "start" && !isHost){ beginOnlineFight(d); return; }
+    if (d.t === "toLobby"){
+      inFight = false; myReady = false; rematchMe = rematchPeer = false;
+      goHome(); openLobby(); announce(); refreshLobby();
+      setStatus("🎮 De volta pra sala! Escolhe o lutador e aperta ESTOU PRONTO pra revanche!");
+      return;
+    }
+    if (d.t === "rematch"){
+      rematchPeer = true;
+      if (isHost && rematchMe) startRematch();
+      else if (!isHost && rematchMe) setStatus("");
+      var m = el("msg");
+      if (m && !rematchMe) m.textContent = "↻ Seu amigo quer revanche! Aperta REVANCHE pra lutar de novo!";
+      return;
+    }
+    if (!inFight || !P || !C) return;
+    if (d.t === "move" || d.t === "dbl" || d.t === "block"){
+      applyRemoteCommand(d);
+    } else if (d.t === "pos" && isHost){
+      /* convidado manda onde o boneco dele esta; dono confere e corrige */
+      if (typeof d.x === "number" && C.hp > 0){
+        var diff = d.x - C.x;
+        if (Math.abs(diff) > 170) C.x = Math.max(80, Math.min(W - 80, d.x));
+        else C.x += diff * .55;
+      }
+      if (d.dir) C.dir = d.dir;
+      if (d.pose === "crouch" && C.pose === "idle" && fightState === "fight"){
+        C.pose = "crouch"; C.crouchT = Math.max(C.crouchT, .3);
+      }
+      if (d.pose === "idle" && C.pose === "crouch"){ C.pose = "idle"; C.crouchT = 0; }
+    } else if (d.t === "snap" && !isHost){
+      applySnapshot(d);
+    }
+  }
+  function applyRemoteCommand(d){
+    var f = remoteFighter();
+    if (!f) return;
+    applyingRemote = true;
+    var msgEl = el("msg"), oldMsg = msgEl ? msgEl.textContent : "";
+    try {
+      if (typeof d.x === "number" && Math.abs(d.x - f.x) > 26 && f.dashT <= 0)
+        f.x = Math.max(80, Math.min(W - 80, d.x));
+      if (d.dir) f.dir = d.dir;
+      if (d.t === "move"){
+        if (typeof d.armed === "boolean") f.armed = d.armed;
+        doMove(f, d.move);
+      } else if (d.t === "dbl"){
+        doDoubleMove(f, d.move);
+      } else if (d.t === "block"){
+        setBlocking(f, !!d.on);
+      }
+    } catch (e) {}
+    applyingRemote = false;
+    /* mensagem da tela e sempre sobre VOCE, nao sobre o amigo */
+    if (msgEl && msgEl.textContent !== oldMsg &&
+        /Você|Solta a DEFESA|Espera um pouquinho/.test(msgEl.textContent))
+      msgEl.textContent = oldMsg;
+    var bd = el("btnDefense"), lf = localFighter();
+    if (bd && lf) bd.classList.toggle("held", !!lf.blocking);
+  }
+  function fighterSnap(f){
+    return { x: Math.round(f.x), dir: f.dir, hp: Math.round(f.hp * 10) / 10,
+      en: Math.round(f.energy), trans: Math.round(f.trans),
+      tt: Math.round(f.transformT * 10) / 10, air: Math.round(f.air),
+      pose: f.pose, block: !!f.blocking, armed: !!f.armed, poison: f.poison };
+  }
+  function applySnapshot(d){
+    if (!P || !C) return;
+    /* dono da sala manda: vida/energia/rounds da foto dele valem */
+    [[P, d.p, true], [C, d.c, false]].forEach(function(pair){
+      var f = pair[0], s = pair[1], isRemote = pair[2];
+      if (!s) return;
+      f.hp = Math.max(0, Math.min(100, s.hp));
+      f.energy = Math.max(0, Math.min(100, s.en));
+      f.trans = Math.max(0, Math.min(100, s.trans));
+      if (Math.abs((f.transformT || 0) - s.tt) > 1.2) f.transformT = s.tt;
+      f.poison = s.poison || 0;
+      if (s.dir) f.dir = s.dir;
+      var diff = s.x - f.x;
+      if (isRemote){
+        if (Math.abs(diff) > 170) f.x = s.x; else f.x += diff * .6;
+        if (s.pose === "crouch" && f.pose === "idle"){ f.pose = "crouch"; f.crouchT = Math.max(f.crouchT, .3); }
+        if (s.pose === "idle" && f.pose === "crouch"){ f.pose = "idle"; f.crouchT = 0; }
+        if (!!s.block !== !!f.blocking && fightState === "fight"){
+          applyingRemote = true; setBlocking(f, !!s.block); applyingRemote = false;
+        }
+        f.armed = !!s.armed;
+      } else if (Math.abs(diff) > 190 && f.dashT <= 0){
+        f.x = s.x;   /* meu boneco foi corrigido pelo dono (empurrao/K.O.) */
+      }
+    });
+    if (typeof d.timer === "number" && Math.abs(timer - d.timer) > 2) timer = d.timer;
+    /* round acabou na tela do dono: acaba aqui tambem, igualzinho */
+    if (typeof d.clash === "number" && domainClash) domainClash.pos = d.clash;
+    if (fightState === "fight" && (d.state === "roundEnd" || d.state === "over")){
+      var winner = P.hp > C.hp ? P : C, loser = winner === P ? C : P;
+      /* a foto ja vem com o pontinho contado: desconta pra nao contar 2x */
+      winsP = d.winsP - (P.hp !== C.hp && winner === P ? 1 : 0);
+      winsC = d.winsC - (P.hp !== C.hp && winner === C ? 1 : 0);
+      if (P.hp === C.hp) endRoundDraw();
+      else endRound(winner, loser, loser.hp <= 0 ? "K.O.!" : "TEMPO!");
+    } else if ((fightState === "roundEnd" || fightState === "over") &&
+               typeof d.winsP === "number"){
+      winsP = d.winsP; winsC = d.winsC; renderDots();
+    } else if (typeof d.round === "number" && d.round > roundNum &&
+               fightState !== "intro" && fightState !== "entrance"){
+      roundNum = d.round; winsP = d.winsP; winsC = d.winsC;
+      beginRound();
+    } else {
+      if (typeof d.winsP === "number" && fightState === "fight"){
+        winsP = d.winsP; winsC = d.winsC; renderDots();
+      }
+    }
+    updateHud();
+  }
+  function startSyncLoop(){
+    if (syncTimer) return;
+    syncTimer = setInterval(function(){
+      if (!online || !inFight || !P || !C || fightState === "menu") return;
+      if (isHost){
+        send({ t: "snap", id: myId, p: fighterSnap(P), c: fighterSnap(C),
+               winsP: winsP, winsC: winsC, round: roundNum,
+               timer: timer, state: fightState,
+               clash: domainClash ? domainClash.pos : null });
+      } else {
+        var lf = localFighter();
+        if (lf) send({ t: "pos", id: myId, x: Math.round(lf.x), dir: lf.dir, pose: lf.pose });
+      }
+    }, 66);   /* ~15 fotos por segundo */
+  }
+  function startRematch(){
+    if (!isHost) return;
+    var payload = { t: "start", hostChar: P ? P.c.id : myChar,
+      guestChar: C ? C.c.id : (peer && peer.char),
+      map: selectedMap, hostSkin: lobbyPayload().skin,
+      guestSkin: (peer && peer.skin) || "normal", token: ++startToken };
+    send(payload);
+    setTimeout(function(){ beginOnlineFight(payload); }, 180);
+  }
+
+  /* ============================================================
+     CONTROLES: cada um mexe SO no seu boneco, com os controles
+     normais dele. No aparelho do convidado, os controles de
+     1 jogador (que nasceram apontando pro lutador da esquerda)
+     sao redirecionados pro lutador dele, o da direita.
+     ============================================================ */
+  function redirect(f){
+    if (!online || isHost || applyingRemote) return f;
+    if (!f || f === P) return C;
+    return f;
+  }
+  var origPlayerInput = window.playerInput;
+  window.playerInput = function(move, f){ return origPlayerInput(move, redirect(f)); };
+  var origTryPlayerMove = window.tryPlayerMove;
+  window.tryPlayerMove = function(move, f){ return origTryPlayerMove(move, redirect(f)); };
+  var origFlush = window.flushPendingTap;
+  window.flushPendingTap = function(f){ return origFlush(redirect(f)); };
+
+  var origDoMove = window.doMove;
+  window.doMove = function(f, move){
+    if (online && inFight && !applyingRemote && f && f === localFighter())
+      send({ t: "move", id: myId, move: move, x: Math.round(f.x), dir: f.dir, armed: !!f.armed });
+    return origDoMove(f, move);
+  };
+  var origDoDouble = window.doDoubleMove;
+  window.doDoubleMove = function(f, move){
+    if (online && inFight && !applyingRemote && f && f === localFighter())
+      send({ t: "dbl", id: myId, move: move, x: Math.round(f.x), dir: f.dir });
+    return origDoDouble(f, move);
+  };
+  var origSetBlocking = window.setBlocking;
+  window.setBlocking = function(f, on){
+    f = redirect(f);
+    var r = origSetBlocking(f, on);
+    if (online && inFight && !applyingRemote && f && f === localFighter())
+      send({ t: "block", id: myId, on: !!on, x: Math.round(f.x), dir: f.dir });
+    var bd = el("btnDefense"), lf = online ? localFighter() : P;
+    if (bd && lf) bd.classList.toggle("held", !!lf.blocking);
+    return r;
+  };
+  /* analogico/teclado de andar: aponta pro MEU boneco */
+  var origApplyAnalog = window.applyAnalog;
+  window.applyAnalog = function(dt){
+    if (!online || isHost) return origApplyAnalog(dt);
+    var f = C;
+    if (!f || fightState !== "fight" || domainClash) return;
+    var dir = analog.dir, mag = analog.mag, dx = analog.dx;
+    if (analog.id === null){
+      dir = kbMoveDir([["KeyW","KeyS","KeyA","KeyD"],
+                       ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]], analog);
+      if (!dir){
+        if (analog.crouched){ f.crouchT = Math.min(f.crouchT, .08); analog.crouched = false; }
+        analog.downHold = 0;
+        return;
+      }
+      mag = 1; dx = dir === "left" ? -1 : dir === "right" ? 1 : 0;
+    } else if (!dir || mag < .15) return;
+    if (f.hp <= 0 || f.blocking || f.stun > 0 || f.dashT > 0) return;
+    var canAct = f.cooldown <= .02 && f.air <= 0;
+    if (dir === "left" || dir === "right"){
+      if (!canAct) return;
+      if (["idle","crouch"].indexOf(f.pose) < 0 && f.poseT > 0) return;
+      f.crouchT = 0; if (f.pose === "crouch") f.pose = "idle";
+      var speed = 200 + 150 * mag;
+      f.x = Math.max(80, Math.min(W - 80, f.x + Math.sign(dx) * speed * dt));
+      if (Math.random() < dt * 9)
+        burst(f.x - Math.sign(dx) * 36, GROUND_Y - 4, "#ffb3c2", 2, 85);
+    } else if (dir === "up"){
+      if (analog.jumped) return;
+      analog.upHold += dt;
+      if (analog.upHold >= .07 && canAct){
+        analog.jumped = true; analog.upHold = 0;
+        flushPendingTap(f);
+        doDoubleMove(f, "up");
+      }
+    } else if (dir === "down"){
+      analog.downHold += dt;
+      if (analog.downHold >= .05 && canAct){
+        analog.crouched = true;
+        f.crouchT = Math.max(f.crouchT, .3);
+        if (f.pose === "idle") f.pose = "crouch";
+      }
+    }
+  };
+  /* rotulos dos botoes = golpes do MEU lutador (convidado) */
+  function swapPC(fn){
+    return function(){
+      if (!online || isHost || !P || !C) return fn.apply(this, arguments);
+      var tmp = P; P = C; C = tmp;
+      try { return fn.apply(this, arguments); }
+      finally { tmp = P; P = C; C = tmp; }
+    };
+  }
+  window.updateSkillLabels = swapPC(window.updateSkillLabels);
+  window.updateSkillCdUI = swapPC(window.updateSkillCdUI);
+  var origSetSpecialArmed = window.setSpecialArmed;
+  window.setSpecialArmed = function(on, f){
+    if (!online || isHost || !P || !C) return origSetSpecialArmed(on, f);
+    if (!f){
+      P.armed = !!on;   /* amigo: so arma/desarma ele, sem mexer nos meus botoes */
+      var tmp0 = P; P = C; C = tmp0;
+      try { return origSetSpecialArmed(on, tmp0 === P ? C : P); }
+      finally { tmp0 = P; P = C; C = tmp0; }
+    }
+    if (f !== C){ f.armed = !!on; return; }   /* especial do amigo nao acende meu botao */
+    var tmp = P; P = C; C = tmp;
+    try { return origSetSpecialArmed(on, f); }
+    finally { tmp = P; P = C; C = tmp; }
+  };
+  var origUpdateHud = window.updateHud;
+  window.updateHud = function(){
+    var r = origUpdateHud();
+    if (online && !isHost && C){
+      var dm = el("btnDomain");
+      var domName = folhasFighter(C) ? "Sem domínio — só golpes físicos! 👊"
+        : isMahoraga(C) ? "Pancada do Mahoraga"
+        : C.copyMode === "domain" ? "Cópias Infinitas (ativas! 🌀 " + Math.ceil(C.copyT) + "s)"
+        : C.c.specialName;
+      if (dm){
+        dm.classList.toggle("ready", !folhasFighter(C) && C.energy >= 100);
+        var ld = el("lblDomain");
+        if (ld) ld.textContent = (!folhasFighter(C) && C.energy >= 100)
+          ? domName + " — PRONTO!" : domName + " · " + Math.floor(C.energy) + "/100";
+      }
+      var tb = el("btnTransform");
+      if (tb){
+        tb.classList.toggle("ready", canTransform(C) && C.trans >= 100 && C.transformT <= 0);
+        tb.classList.toggle("on", C.transformT > 0);
+      }
+      var lt = el("lblTransform");
+      if (lt) lt.textContent = !canTransform(C)
+        ? (folhasFighter(C) ? "o Heitor Folha não tem transformação: só físico! 👊" : "sem transformação")
+        : C.transformT > 0 ? "TRANSFORMADO! " + Math.ceil(C.transformT) + "s de poder!"
+        : C.trans >= 100 ? "BARRA CHEIA! APERTA PRA TRANSFORMAR!"
+        : "barra amarela: " + Math.floor(C.trans) + "/100 — luta pra encher!";
+    }
+    return r;
+  };
+  /* round novo: os dois continuam humanos (sem IA) */
+  var origBeginRound = window.beginRound;
+  window.beginRound = function(){
+    var r = origBeginRound();
+    if (online) fixOnlineHud();
+    return r;
+  };
+  /* entrada da luta nao pula no online: os dois comecam juntos */
+  var origSkipIntro = window.skipIntro;
+  window.skipIntro = function(){
+    if (online && inFight) return;
+    return origSkipIntro();
+  };
+  /* placar final: moeda/vitoria so pra quem ganhou de verdade */
+  var origShowMatchEnd = window.showMatchEnd;
+  window.showMatchEnd = function(matchWinner){
+    if (!online || !matchWinner) return origShowMatchEnd(matchWinner);
+    var iWon = matchWinner === localFighter();
+    var wasPlayer = matchWinner.isPlayer;
+    matchWinner.isPlayer = iWon;
+    try { origShowMatchEnd(matchWinner); }
+    finally { matchWinner.isPlayer = wasPlayer; }
+    var mm = el("matchEndMsg");
+    if (mm) mm.textContent = (iWon
+      ? "🏆 Você acendeu os dois pontinhos e ganhou do seu amigo!"
+      : "Seu amigo acendeu os dois pontinhos… bora pra revanche!")
+      + (mm.textContent.indexOf("moedas") >= 0
+         ? " 🪙 +50 moedas por ganhar a batalha! Saldo: " + coins + " moedas." : "");
+    var rb = el("matchRematchBtn");
+    if (rb) rb.textContent = "↻ Revanche (os dois apertam!)";
+  };
+  /* sair da luta / trocar de personagem no online */
+  var origGoHome = window.goHome;
+  window.goHome = function(){
+    if (online && inFight){ send({ t: "bye", id: myId }); leaveRoom(true); }
+    return origGoHome();
+  };
+
+  /* ---------- botoes da sala e da luta ---------- */
+  el("onlineBtn").addEventListener("click", function(){
+    beep(784, .15, "square", .07);
+    myChar = (typeof selected !== "undefined" && selected) || myChar;
+    myMap = (typeof selectedMap !== "undefined" && selectedMap) || myMap;
+    openLobby();
+  });
+  el("olCreateBtn").addEventListener("click", function(){
+    var code = "";
+    for (var i = 0; i < 4; i++)
+      code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+    beep(880, .15, "square", .07);
+    joinRoom(code, true);
+  });
+  function joinFromInput(){
+    var code = (el("olCodeInput").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (code.length !== 4){
+      setStatus("⚠ Digita o código de 4 letras que seu amigo te passou!");
+      return;
+    }
+    beep(880, .15, "square", .07);
+    joinRoom(code, false);
+  }
+  el("olJoinBtn").addEventListener("click", joinFromInput);
+  el("olCodeInput").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); joinFromInput(); }
+    e.stopPropagation();
+  });
+  el("olReadyBtn").addEventListener("click", function(){
+    myReady = !myReady;
+    beep(myReady ? 1047 : 587, .15, "square", .07);
+    refreshLobby(); announce(); maybeStart();
+  });
+  el("olCloseBtn").addEventListener("click", function(){
+    if (channel) send({ t: "bye", id: myId });
+    leaveRoom(true);
+    closeLobby();
+    beep(440, .12, "square", .06);
+  });
+  /* revanche sincronizada + trocar de personagem volta pra sala */
+  ["rematchBtn", "matchRematchBtn"].forEach(function(id){
+    var b = el(id);
+    if (!b) return;
+    b.addEventListener("click", function(e){
+      if (!online || !inFight) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      rematchMe = true;
+      send({ t: "rematch", id: myId });
+      var m = el("msg");
+      if (isHost && rematchPeer){ startRematch(); return; }
+      if (m) m.textContent = rematchPeer
+        ? "↻ Revanche aceita! Começando…"
+        : "↻ Revanche pedida! Esperando seu amigo apertar REVANCHE também…";
+      beep(880, .15, "square", .07);
+    }, true);
+  });
+  ["changeBtn", "matchChangeBtn"].forEach(function(id){
+    var b = el(id);
+    if (!b) return;
+    b.addEventListener("click", function(e){
+      if (!online || !inFight) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      send({ t: "toLobby", id: myId });
+      inFight = false; myReady = false; rematchMe = rematchPeer = false;
+      goHome(); openLobby(); announce(); refreshLobby();
+      setStatus("🎮 De volta pra sala! Escolhe o lutador e aperta ESTOU PRONTO!");
+    }, true);
+  });
+  window.addEventListener("beforeunload", function(){
+    if (channel){ try { channel.untrack(); } catch (e) {} }
+  });
 })();
 </script>
 </body>
