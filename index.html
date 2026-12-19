@@ -2069,14 +2069,37 @@
     background:var(--panel);color:#fff;cursor:pointer;white-space:nowrap;
     font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em}
   #accountOutBtn:hover{border-color:var(--red);color:#ffb3ab}
+  /* modo visitante: botao ao lado do Entrar com Gmail */
+  #guestBtn{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:4px;
+    border:1px solid var(--line);cursor:pointer;white-space:nowrap;
+    background:linear-gradient(105deg,var(--panel2),rgba(9,11,18,.92));color:#fff;
+    font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15px;letter-spacing:.06em;
+    box-shadow:0 10px 26px rgba(0,0,0,.5);transition:filter .15s,transform .15s,border-color .15s}
+  #guestBtn:hover{filter:brightness(1.12);transform:translateY(-1px);border-color:var(--gold)}
+  #guestBtn:active{transform:translateY(1px)}
+  #guestBtn svg{width:18px;height:18px;flex:none}
+  #guestBtn[hidden]{display:none}
+  /* aviso importante da conta (ex.: visitante ainda nao ativado
+     no Supabase): aparece embaixo da fileira do jogador, visivel
+     tambem no celular deitado, onde o status pequeno some */
+  #accountNotice{flex:none;max-width:min(880px,96%);margin:8px auto 0;padding:7px 16px;
+    border:1px solid var(--gold);border-radius:4px;background:rgba(46,32,4,.82);color:#ffe9b0;
+    font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:14px;
+    letter-spacing:.03em;line-height:1.35;text-align:center;
+    box-shadow:0 10px 26px rgba(0,0,0,.5)}
+  #accountNotice[hidden]{display:none}
   .player-meta b{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media(orientation:landscape) and (max-height:620px),
          (orientation:portrait) and (max-width:900px){
     .account-box{gap:6px}
     #accountBtn{padding:5px 10px;font-size:13px}
     #accountBtn svg{width:15px;height:15px}
+    #guestBtn{padding:5px 10px;font-size:13px}
+    #guestBtn svg{width:15px;height:15px}
     #accountStatus{display:none}
     #accountOutBtn{padding:5px 8px;font-size:12px}
+    .player-row{flex-wrap:wrap;row-gap:6px}
+    #accountNotice{margin-top:6px;padding:5px 12px;font-size:12px}
   }
   /* ===== TODOS OS LUTADORES APARECENDO (selecao + loja) =====
      Os de roupa escura (Kenjaku, Maki, Megumi, Kyo, Heitor X)
@@ -2418,10 +2441,15 @@
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
           <span id="accountLabel">Entrar com Gmail</span>
         </button>
+        <button id="guestBtn" type="button" aria-label="Jogar como visitante e salvar seu progresso sem conta">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8b33c" d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>
+          <span id="guestLabel">Jogar como visitante</span>
+        </button>
         <span id="accountStatus" aria-live="polite">Salva seu progresso</span>
         <button id="accountOutBtn" type="button" hidden>Sair</button>
       </div>
     </div>
+    <p id="accountNotice" role="status" hidden></p>
     <div class="home-btns">
       <button class="home-btn" id="playBtn">Jogar<small>Partida clássica — vença 2 rounds</small></button>
       <button class="home-btn" id="multiBtn">Multiplayer<small>2 jogadores no mesmo aparelho</small></button>
@@ -15056,13 +15084,22 @@ document.addEventListener("click", function(e){
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
 <script>
 /* ============================================================
-   CONTA COM GMAIL + SAVE NA NUVEM (Supabase)
+   CONTA COM GMAIL + MODO VISITANTE + SAVE NA NUVEM (Supabase)
    ------------------------------------------------------------
    A pessoa entra com o Gmail (Google), a conta dela abre com
    TODOS os dados do jogo (moedas, skins compradas/equipadas,
    icone, vitorias, som, dificuldade, ultimo lutador/mapa) e
    tudo que ela fizer salva sozinho na nuvem. Atualizou o jogo?
    Os dados continuam na conta, nao perde nada.
+   MODO VISITANTE: o botao "Jogar como visitante" usa o login
+   anonimo do Supabase (signInAnonymously): cria uma conta de
+   visitante de verdade e salva TODOS os dados na mesma tabela
+   profiles, igual a conta Gmail. Depois, entrando com Gmail,
+   o progresso do visitante e juntado na conta (linkIdentity;
+   se nao der, os dados sao guardados e somados no login).
+   Se o login anonimo estiver DESATIVADO no painel, o jogo
+   avisa na tela e salva o visitante neste aparelho enquanto
+   isso (e sobe pra nuvem sozinho quando ativar / no Gmail).
 
    >>> PARA ATIVAR (uma vez so, no painel do Supabase) <<<
    1) Authentication > Providers > Google: ativar (Client ID e
@@ -15072,6 +15109,12 @@ document.addEventListener("click", function(e){
       https://heitor-fighters.vercel.app/**
    3) SQL Editor: rodar o SQL abaixo (cria a tabela de saves
       com RLS: cada jogador so le/escreve a propria linha).
+   4) MODO VISITANTE: Authentication > Providers (Sign In /
+      Providers) > "Allow anonymous sign-ins": ATIVAR.
+      E em Authentication > Settings, "Allow manual linking":
+      ATIVAR (pra visitante virar conta Gmail sem perder nada;
+      sem isso o jogo junta os dados do outro jeito, tambem
+      sem perder nada).
 
    create table if not exists public.profiles (
      id uuid primary key references auth.users(id) on delete cascade,
@@ -15101,11 +15144,18 @@ document.addEventListener("click", function(e){
   var sb = null, accountUser = null, cloudReady = false;
   var totalWins = 0, totalMatches = 0;
   var saveTimer = null, applyingCloud = false, countedToken = -1;
+  /* visitante salvo neste aparelho (so enquanto o login anonimo
+     nao estiver ativado no Supabase ou sem conexao com ele) */
+  var guestLocal = false, sessionChecked = false, guestTrying = false;
+  var LOCAL_GUEST_KEY = "heitorFightersVisitanteSave";
+  var MERGE_KEY = "heitorFightersVisitanteMerge";
 
   var btn = document.getElementById("accountBtn");
   var label = document.getElementById("accountLabel");
   var statusEl = document.getElementById("accountStatus");
   var outBtn = document.getElementById("accountOutBtn");
+  var guestBtn = document.getElementById("guestBtn");
+  var noticeEl = document.getElementById("accountNotice");
   if (!btn) return;
 
   function setStatus(text, kind){
@@ -15114,23 +15164,47 @@ document.addEventListener("click", function(e){
     statusEl.className = kind || "";
     statusEl.id = "accountStatus";
   }
+  function setNotice(text){
+    if (!noticeEl) return;
+    noticeEl.textContent = text || "";
+    noticeEl.hidden = !text;
+  }
+  /* visitante = usuario anonimo do Supabase (sem e-mail) */
+  function isGuestUser(u){
+    return !!(u && (u.is_anonymous ||
+      (u.app_metadata && u.app_metadata.provider === "anonymous") || !u.email));
+  }
+  function isGuest(){ return isGuestUser(accountUser) || guestLocal; }
   function userName(u){
+    if (isGuestUser(u)) return "Visitante";
     var m = (u && u.user_metadata) || {};
     return m.full_name || m.name || (u && u.email ? u.email.split("@")[0] : "Jogador");
   }
   function refreshAccountUI(){
     var nameEl = document.getElementById("playerName");
-    if (accountUser){
+    if (accountUser && !isGuestUser(accountUser)){
       btn.classList.add("logged");
       btn.setAttribute("aria-label", "Conta conectada: " + (accountUser.email || ""));
       label.textContent = userName(accountUser);
       outBtn.hidden = false;
+      if (guestBtn) guestBtn.hidden = true;
       if (nameEl) nameEl.textContent = userName(accountUser);
+    } else if (isGuest()){
+      /* visitante (nuvem ou neste aparelho): o Gmail continua
+         disponivel pra virar conta sem perder o progresso */
+      btn.classList.remove("logged");
+      btn.setAttribute("aria-label",
+        "Entrar com Gmail e manter todo o progresso de visitante");
+      label.textContent = "Entrar com Gmail";
+      outBtn.hidden = false;
+      if (guestBtn) guestBtn.hidden = true;
+      if (nameEl) nameEl.textContent = "Visitante";
     } else {
       btn.classList.remove("logged");
       btn.setAttribute("aria-label", "Entrar com Gmail para salvar seu progresso na conta");
       label.textContent = "Entrar com Gmail";
       outBtn.hidden = true;
+      if (guestBtn) guestBtn.hidden = false;
       if (nameEl) nameEl.textContent = "Jogador";
     }
   }
@@ -15139,6 +15213,7 @@ document.addEventListener("click", function(e){
   function collectSave(){
     return {
       v: 1,
+      guest: isGuest(),
       coins: coins,
       ownedSkins: ownedSkins,
       equippedSkin: equippedSkin,
@@ -15221,6 +15296,59 @@ document.addEventListener("click", function(e){
     } finally { applyingCloud = false; }
   }
 
+  /* ---- visitante neste aparelho (reserva enquanto o login
+     anonimo nao estiver ativado no Supabase): guarda TODOS os
+     dados igual ao save da nuvem, pra subir/juntar depois ---- */
+  function stashSave(key){
+    try { window.localStorage.setItem(key, JSON.stringify(collectSave())); }
+    catch (e) {}
+  }
+  function readStash(key){
+    try {
+      var raw = window.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function clearStash(){
+    try {
+      window.localStorage.removeItem(LOCAL_GUEST_KEY);
+      window.localStorage.removeItem(MERGE_KEY);
+    } catch (e) {}
+  }
+  /* soma o save guardado (visitante local / pra juntar no Gmail)
+     no estado atual, sem apagar nada: maior valor + uniao */
+  function mergeStash(){
+    var local = readStash(LOCAL_GUEST_KEY), merge = readStash(MERGE_KEY);
+    if (local) applySave(local);
+    if (merge) applySave(merge);
+    return !!(local || merge);
+  }
+  function saveLocalGuest(){
+    if (!guestLocal || accountUser) return;
+    stashSave(LOCAL_GUEST_KEY);
+    setStatus("Visitante salvo neste aparelho · " + totalWins +
+      (totalWins === 1 ? " vitória" : " vitórias"), "warn");
+  }
+  function enterLocalGuest(reason){
+    var had = readStash(LOCAL_GUEST_KEY);
+    guestLocal = true;
+    if (had) applySave(had);          /* volta com todos os dados */
+    stashSave(LOCAL_GUEST_KEY);
+    refreshAccountUI();
+    if (reason === "offline"){
+      setNotice("⚠ Você está como visitante neste aparelho: sem conexão com o " +
+        "Supabase agora, seu progresso fica salvo só aqui por enquanto. " +
+        "Entrando com Gmail, ele vai pra sua conta sem perder nada.");
+      setStatus("Visitante neste aparelho · sem conexão", "warn");
+    } else {
+      setNotice("⚠ Você está como visitante neste aparelho: o login de visitante " +
+        "ainda não foi ativado no Supabase, então seu progresso fica salvo só " +
+        "aqui por enquanto. Quando ativar, ele sobe pra nuvem sozinho — e " +
+        "entrando com Gmail, vai pra sua conta sem perder nada.");
+      setStatus("Visitante neste aparelho · aguardando ativação", "warn");
+    }
+  }
+
   function saveRow(){
     var m = accountUser.user_metadata || {};
     return {
@@ -15237,27 +15365,33 @@ document.addEventListener("click", function(e){
   }
   function saveCloud(){
     if (!sb || !accountUser) return;
-    setStatus("Salvando na conta…");
+    setStatus(isGuestUser(accountUser) ? "Salvando o visitante…" : "Salvando na conta…");
     sb.from("profiles").upsert(saveRow()).then(function(res){
       if (res.error){
         cloudReady = false;
         setStatus("Conta ok · salvamento aguardando ativação", "warn");
       } else {
         cloudReady = true;
-        setStatus("☁ Salvo na conta · " + totalWins + (totalWins === 1 ? " vitória" : " vitórias"), "ok");
+        clearStash();   /* ja subiu pra nuvem: nao precisa da reserva local */
+        setStatus((isGuestUser(accountUser)
+          ? "☁ Visitante salvo no Supabase · " : "☁ Salvo na conta · ") +
+          totalWins + (totalWins === 1 ? " vitória" : " vitórias"), "ok");
       }
     }).catch(function(){
       setStatus("Sem internet · tenta salvar de novo já já", "warn");
     });
   }
   function scheduleSave(){
-    if (applyingCloud || !accountUser) return;
+    if (applyingCloud || (!accountUser && !guestLocal)) return;
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveCloud, 700);   /* junta varias mudancas num save so */
+    /* junta varias mudancas num save so (nuvem ou aparelho) */
+    saveTimer = setTimeout(function(){
+      if (accountUser) saveCloud(); else saveLocalGuest();
+    }, 700);
   }
   function loadCloud(){
     if (!sb || !accountUser) return;
-    setStatus("Abrindo sua conta…");
+    setStatus(isGuestUser(accountUser) ? "Abrindo o visitante…" : "Abrindo sua conta…");
     sb.from("profiles").select("*").eq("id", accountUser.id).maybeSingle()
       .then(function(res){
         if (res.error){
@@ -15275,6 +15409,7 @@ document.addEventListener("click", function(e){
             d.matches = res.data.matches;
           applySave(d);                 /* abre TODOS os dados da conta */
         }
+        mergeStash();   /* junta o progresso de visitante guardado aqui */
         saveCloud();                    /* grava o resultado (novo ou juntado) */
       }).catch(function(){
         setStatus("Sem internet pra abrir a conta", "warn");
@@ -15315,41 +15450,119 @@ document.addEventListener("click", function(e){
   });
   /* fechou/trocou de aba: salva na hora, sem esperar o debounce */
   document.addEventListener("visibilitychange", function(){
-    if (document.visibilityState === "hidden" && accountUser){
-      clearTimeout(saveTimer); saveCloud();
-    }
+    if (document.visibilityState !== "hidden") return;
+    clearTimeout(saveTimer);
+    if (accountUser) saveCloud();
+    else if (guestLocal) saveLocalGuest();
   });
 
   /* ---- entrar / sair ---- */
+  function oauthOptions(){
+    return {
+      /* volta pra URL do jogo (no Vercel: heitor-fighters.vercel.app) */
+      redirectTo: window.location.origin + window.location.pathname,
+      queryParams: { prompt: "select_account" }
+    };
+  }
+  function signInGmail(){
+    setStatus("Abrindo o Gmail…");
+    sb.auth.signInWithOAuth({ provider: "google", options: oauthOptions() })
+      .then(function(res){
+        if (res.error) setStatus("Não deu pra entrar · tenta de novo", "warn");
+      }).catch(function(){
+        setStatus("Não deu pra entrar · tenta de novo", "warn");
+      });
+  }
   btn.addEventListener("click", function(){
-    if (accountUser) return;
+    if (accountUser && !isGuestUser(accountUser)) return;  /* ja e Gmail */
     if (!sb){
       setStatus("Carregando a conta… tenta de novo", "warn");
       initSupabase();
       return;
     }
-    setStatus("Abrindo o Gmail…");
-    sb.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        /* volta pra URL do jogo (no Vercel: heitor-fighters.vercel.app) */
-        redirectTo: window.location.origin + window.location.pathname,
-        queryParams: { prompt: "select_account" }
-      }
-    }).then(function(res){
-      if (res.error) setStatus("Não deu pra entrar · tenta de novo", "warn");
-    }).catch(function(){
-      setStatus("Não deu pra entrar · tenta de novo", "warn");
-    });
+    if (isGuest()){
+      /* visitante -> Gmail SEM perder nada: guarda todos os dados
+         pra juntar na conta quando voltar do login */
+      stashSave(MERGE_KEY);
+      if (guestLocal) stashSave(LOCAL_GUEST_KEY);
+      clearTimeout(saveTimer);
+      if (accountUser) saveCloud();    /* ultimo save do visitante */
+    }
+    if (isGuestUser(accountUser) && sb.auth.linkIdentity){
+      /* tenta transformar a MESMA conta de visitante em conta
+         Gmail (precisa do "Allow manual linking" no painel);
+         se nao der, entra normal e os dados guardados se juntam */
+      setStatus("Abrindo o Gmail pra guardar seu progresso…");
+      sb.auth.linkIdentity({ provider: "google", options: oauthOptions() })
+        .then(function(res){
+          if (res && res.error) signInGmail();
+        }).catch(function(){ signInGmail(); });
+      return;
+    }
+    signInGmail();
   });
+
+  /* ---- modo visitante: login anonimo do Supabase ---- */
+  function tryGuestSignIn(fromClick){
+    if (!sb || accountUser || guestTrying) return;
+    guestTrying = true;
+    if (fromClick) setStatus("Entrando como visitante…");
+    sb.auth.signInAnonymously().then(function(res){
+      guestTrying = false;
+      if (res && res.error){
+        /* login anonimo desativado no painel (ou sem conexao):
+           avisa claro e salva neste aparelho enquanto isso */
+        var msg = String((res.error && res.error.message) || "").toLowerCase();
+        enterLocalGuest(/fetch|network|failed/.test(msg) ? "offline" : "disabled");
+        return;
+      }
+      guestLocal = false;
+      setNotice("");
+      /* onAuthStateChange cuida do resto: abre o visitante,
+         junta a reserva local e salva tudo no Supabase */
+    }).catch(function(){
+      guestTrying = false;
+      enterLocalGuest("offline");
+    });
+  }
+  if (guestBtn) guestBtn.addEventListener("click", function(){
+    if (accountUser || guestLocal) return;
+    if (!sb){
+      initSupabase();
+      if (!sb){ enterLocalGuest("offline"); return; }
+    }
+    if (!sessionChecked){
+      /* espera saber se ja tem conta aberta antes de virar visitante */
+      setStatus("Entrando como visitante…");
+      sb.auth.getSession().then(function(res){
+        onSession(res && res.data ? res.data.session : null);
+        if (!accountUser && !guestLocal) tryGuestSignIn(true);
+      }).catch(function(){ tryGuestSignIn(true); });
+      return;
+    }
+    tryGuestSignIn(true);
+  });
+
   outBtn.addEventListener("click", function(){
-    if (!sb) return;
     clearTimeout(saveTimer);
+    if (guestLocal && !accountUser){
+      saveLocalGuest();                 /* guarda antes de sair */
+      guestLocal = false;
+      refreshAccountUI();
+      setNotice("");
+      setStatus("Salva seu progresso");
+      return;
+    }
+    if (!sb) return;
+    /* visitante anonimo nao tem como voltar depois de sair:
+       guarda os dados neste aparelho pra juntar no proximo login */
+    if (isGuestUser(accountUser)) stashSave(LOCAL_GUEST_KEY);
     saveCloud();                        /* ultimo save antes de sair */
     setTimeout(function(){
       sb.auth.signOut().then(function(){
-        accountUser = null; cloudReady = false;
+        accountUser = null; cloudReady = false; guestLocal = false;
         refreshAccountUI();
+        setNotice("");
         setStatus("Salva seu progresso");
       });
     }, 350);
@@ -15358,10 +15571,27 @@ document.addEventListener("click", function(e){
   function onSession(session){
     var user = session && session.user ? session.user : null;
     var changed = (user && user.id) !== (accountUser && accountUser.id);
+    var firstCheck = !sessionChecked;
+    sessionChecked = true;
     accountUser = user;
-    refreshAccountUI();
-    if (user && changed) loadCloud();
-    if (!user) setStatus("Salva seu progresso");
+    if (user){
+      guestLocal = false;
+      setNotice("");
+      refreshAccountUI();
+      if (changed) loadCloud();
+      return;
+    }
+    if (firstCheck && readStash(LOCAL_GUEST_KEY)){
+      /* voltou pro jogo: restaura o visitante deste aparelho e
+         tenta subir pra nuvem (se o login anonimo ja ativou) */
+      enterLocalGuest("disabled");
+      tryGuestSignIn(false);
+      return;
+    }
+    if (!guestLocal){
+      refreshAccountUI();
+      setStatus("Salva seu progresso");
+    }
   }
   function initSupabase(){
     if (sb || !window.supabase || !window.supabase.createClient) return;
@@ -15379,8 +15609,16 @@ document.addEventListener("click", function(e){
         window.history.replaceState(null, "", window.location.pathname);
     });
   }
-  if (document.readyState === "complete") initSupabase();
-  else window.addEventListener("load", initSupabase);
+  function bootAccount(){
+    initSupabase();
+    /* sem Supabase (sem internet/CDN): visitante deste aparelho */
+    if (!sb && !sessionChecked && readStash(LOCAL_GUEST_KEY)){
+      sessionChecked = true;
+      enterLocalGuest("offline");
+    }
+  }
+  if (document.readyState === "complete") bootAccount();
+  else window.addEventListener("load", bootAccount);
   refreshAccountUI();
 })();
 </script>
