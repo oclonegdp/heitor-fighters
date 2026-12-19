@@ -2045,6 +2045,37 @@
   #btnPunch{animation:none;
     box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 22px 2px rgba(217,35,50,.45),
       inset 0 2px 5px rgba(255,255,255,.22)}
+
+  /* ===== CONTA / GMAIL (Supabase): botao no menu inicial ===== */
+  .account-box{display:flex;align-items:center;gap:8px;flex:none;min-width:0}
+  #accountBtn{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:4px;
+    border:1px solid rgba(255,255,255,.28);background:#fff;color:#1f2430;cursor:pointer;
+    font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15px;letter-spacing:.06em;
+    box-shadow:0 10px 26px rgba(0,0,0,.5);transition:filter .15s,transform .15s;white-space:nowrap}
+  #accountBtn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  #accountBtn:active{transform:translateY(1px)}
+  #accountBtn svg{width:18px;height:18px;flex:none}
+  #accountBtn.logged{background:linear-gradient(105deg,var(--panel2),rgba(9,11,18,.92));
+    color:#fff;border-color:var(--line);cursor:default}
+  #accountBtn.logged:hover{transform:none;filter:none}
+  #accountStatus{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:12.5px;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:230px}
+  #accountStatus.ok{color:#7ee2a0}
+  #accountStatus.warn{color:var(--gold2)}
+  #accountOutBtn{padding:6px 10px;border-radius:4px;border:1px solid rgba(255,255,255,.22);
+    background:var(--panel);color:#fff;cursor:pointer;white-space:nowrap;
+    font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em}
+  #accountOutBtn:hover{border-color:var(--red);color:#ffb3ab}
+  .player-meta b{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(orientation:landscape) and (max-height:620px),
+         (orientation:portrait) and (max-width:900px){
+    .account-box{gap:6px}
+    #accountBtn{padding:5px 10px;font-size:13px}
+    #accountBtn svg{width:15px;height:15px}
+    #accountStatus{display:none}
+    #accountOutBtn{padding:5px 8px;font-size:12px}
+  }
 </style>
 </head>
 <body>
@@ -2068,10 +2099,18 @@
     <div class="player-row">
       <div class="player-badge">
         <span class="player-avatar" id="playerAvatar">H</span>
-        <span class="player-meta"><b>Jogador</b><small id="playerIconName">Sem ícone equipado</small></span>
+        <span class="player-meta"><b id="playerName">Jogador</b><small id="playerIconName">Sem ícone equipado</small></span>
       </div>
       <p class="coin-pill"><b id="homeCoins">1700</b> moedas</p>
-      <p class="gift-pill">Bônus de atualização · <b>+900 moedas</b></p>
+      <p class="gift-pill">Bônus · <b>+900 moedas</b></p>
+      <div class="account-box">
+        <button id="accountBtn" type="button" aria-label="Entrar com Gmail para salvar seu progresso na conta">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+          <span id="accountLabel">Entrar com Gmail</span>
+        </button>
+        <span id="accountStatus" aria-live="polite">Salva seu progresso</span>
+        <button id="accountOutBtn" type="button" hidden>Sair</button>
+      </div>
     </div>
     <div class="home-btns">
       <button class="home-btn" id="playBtn">Jogar<small>Partida clássica — vença 2 rounds</small></button>
@@ -2517,7 +2556,7 @@ O <b>Heitor EXE</b> 💀, com a cabeça do Heitor e a roupa invertida do Heitor 
       No <b>teclado</b>, dois toques rápidos numa seta fazem movimento: <b>▶▶</b> avança pra cima do inimigo, <b>▼▼</b> agacha,
       <b>◀◀</b> esquiva pra trás e <b>▲▲</b> pula — um toque só continua sendo o golpe normal.
       O <b>Kenjaku</b> (cabelo preto preso e costura na testa 🧠) manda a <b>maldição minhoca</b> ▶, esmaga com a <b>gravidade</b> ▼, solta o <b>enxame de maldições</b> ◀ e dá voadora ▲; o <b>★ ESPECIAL</b> dele é o <b>Uzumaki</b>, a espiral de maldições, e com 100 o DOMÍNIO levanta a <b>Torre de Maldições</b>! A <b>Maki</b> (cabelo verde preso e óculos 🗡) soca ▶, dá chute normal ▼, corta com a <b>espada</b> ◀ e dá voadora ▲; no <b>★ ESPECIAL</b> ela faz <b>dois cortes</b> ▶, um <b>corte gigante</b> ▼ que <b>não tem como desviar — só a DEFESA segura</b>, e a <b>barrinha de duas espadas cortando o mapa inteiro</b> ◀! O <b>DOMÍNIO</b> dela não é domínio de situação: é um <b>ataque supremo</b>, o <b>Socão Supremo 👊</b> — com 100 de energia ela faz igual ao soco da Maki no Naoya na terceira temporada: aparece na frente do inimigo, puxa o punho pra trás e manda um socão reto bem na cara dele, o punho afunda, a tela congela com a onda de choque e o cara voa girando pra longe até bater no chão e ficar lá caído um tempinho! O dano é <b>quase ridículo de tão alto: 50</b>, metade da vida de uma vez (só a DEFESA segura um pouco). Ela não tem transformação, mas na loja tem a skin única <b>Ovelha Negra</b>: toda listrada, com machucado de queimadura no corpo todo! O <b>Megumi</b> (cabelo preto espetado 🐺) invoca os shikigami das sombras: os dois <b>Cães Divinos</b> ▶, o <b>Nue</b> mergulhando com raios ▼, o <b>Cão Totalidade</b> gigante ◀ e o <b>Sapo</b> ▲, que puxa o inimigo com a língua; o <b>★ ESPECIAL</b> dele solta a enxurrada de <b>Coelhos</b> 🐰, com 100 o DOMÍNIO é o <b>Jardim das Sombras Quimera</b> e na <b>⚡ TRANSFORMAÇÃO</b> ele vira o <b>MAHORAGA</b> ☸, com a roda dourada na cabeça e todo golpe dando 25! Como Mahoraga, nada de shikigami: só ataques <b>físicos</b> (▶ socão, ▼ chute, ▲ voadora) e o <b>◀ corte da lâmina</b>; o <b>★ ESPECIAL</b> vira a <b>ADAPTAÇÃO</b> ☸ — a roda gira, ele se adapta ao último ataque que apanhou e, se o inimigo repetir o mesmo ataque, ele dá <b>só 1 de dano</b>! O DOMÍNIO vira a <b>Pancada do Mahoraga</b>! Na loja ele tem as skins Uniforme Vermelho e Sombra Verde. E tem o <b>Navio</b>, o Itadori de cabelo rosa e capuz vermelho 👊: <b>Punho Divergente</b> ▶ correndo pra cima (o soco bate duas vezes!), <b>Soco no Chão</b> ▼ com onda de choque, <b>Impacto Amaldiçoado</b> ◀ voando e <b>Kokusen Aéreo</b> ▲ pulando e descendo com o punho de raios pretos e vermelhos; no <b>★ ESPECIAL</b> os golpes ficam mais fortes e o ▶ vira <b>Kokusen</b>! Com 100 de energia o golpe máximo é o <b>KOKUSEN SUPREMO</b> ⚡, a esfera colossal de raios pretos e vermelhos, dano 40! Na <b>⚡ TRANSFORMAÇÃO</b> ele entra no <b>MODO KOKUSEN</b> ⚡, com aura de raios pretos e vermelhos, todo golpe 25 — e na loja tem a skin <b>Kokusen Roxo</b>, de cabelo e capuz roxos — e dizem que tem uma <b>skin secreta</b> escondida na loja dele, é só tocar nela pra revelar! 🤫 E o <b>Subhusha</b> 👑, o Sukuna adulto que voltou (sem tirar o Heitor EXE!): <b>Corte</b> ▶ voando, <b>Kokusen</b> ▼ de raio preto e vermelho, <b>Fuga</b> ◀, a flecha de fogo gigante 🔥, e voadora ▲; o <b>★ ESPECIAL</b> dispara os <b>Cortes</b> com os dedos levantados, com 100 o DOMÍNIO <b>Santuário Malévolo</b> e na <b>⚡ TRANSFORMAÇÃO</b> ele entra na <b>FORMA DO REI</b>, de capa grande do Rei das Maldições, todo golpe 20! Na loja ele tem a skin <b>Sukuna Quatro Braços</b> 👑, a forma verdadeira com quatro braços — e dizem que, se o <b>Navio Shinjuku</b> lutar contra o <b>Sukuna Quatro Braços</b> com <b>as duas skins equipadas</b>, tem uma <b>fala secreta</b> no começo da batalha! 🤫 E tem o <b>Kyo</b>, o feiticeiro traidor reencarnado 🌀: chute normal ▶, golpe normal ▼, esquivinha ◀ e voadora ▲; o <b>★ ESPECIAL</b> dele é a <b>COPIABILIDADE</b> — aperta e ele copia uma habilidade <b>aleatória</b> do oponente e usa na hora com o <b>DOBRO do dano</b>! Com 100 o DOMÍNIO <b>CÓPIAS INFINITAS</b> faz ele pegar <b>TODAS as habilidades do oponente</b> por um tempo, tudo com o dobro do dano! Ele não tem transformação, mas na loja tem a skin <b>Forma</b>: todo preto, todo vermelho e pupilas vermelhas! E se o Kyo derrotar o <b>Kenjaku</b> na partida, tem animação única: ele fala <b>“Seu traidor, você quer me regenerar? Você quer me usar como uma marionete?”</b> No modo <b>👥 2 VS 2</b>, você escolhe seu personagem, seu parceiro, o inimigo 1, o inimigo 2 e o mapa: é <b>revezamento</b> — só <b>um de cada equipe</b> luta na arena, e <b>quando ele morre, acende uma bolinha ●</b> do outro time e o <b>parceiro dele entra</b> pra continuar (se for o seu personagem que cair, você passa a controlar o parceiro!). Acendeu as <b>duas bolinhas</b>, o time vence! E tem o <b>ataque de ajuda</b>: toca no <b>retratinho do seu aliado</b> esperando e ele aparece rapidinho, bate no inimigo e sai — depois espera um tempinho pra chamar de novo. O inimigo também chama o aliado dele de vez em quando, cuidado!
-      E cada <b>batalha que você ganhar</b> (acender os dois pontinhos) dá <b>50 moedas</b> 🪙 pra gastar na loja! Segura o botão <b>🛡 DEFESA</b> pra levantar o escudo de energia e tomar bem menos dano. No computador: <b>setas</b> (ou <b>W A S D</b>), <b>J</b> soca, <b>L</b> segura a defesa, <b>Espaço</b> liga o ESPECIAL e <b>Enter</b> usa o DOMÍNIO.</p>
+      E cada <b>batalha que você ganhar</b> (acender os dois pontinhos) dá <b>50 moedas</b> 🪙 pra gastar na loja! Segura o botão <b>🛡 DEFESA</b> pra levantar o escudo de energia e tomar bem menos dano. No computador: <b>W A S D</b> (ou as <b>setas</b>) é o analógico — <b>A/D</b> anda segurando, <b>W</b> pula e <b>S</b> agacha segurando; as habilidades direcionais ficam em <b>Z ◀ · X ▼ · C ▲ · V ▶</b>, <b>J</b> soca, <b>L</b> segura a defesa, <b>Espaço</b> liga o ESPECIAL, <b>Enter</b> usa o DOMÍNIO e <b>T</b> transforma.</p>
     </div>
   </section>
 
@@ -13461,20 +13500,51 @@ function setAnalogFromEvent(e){
   /* SÓ MOVIMENTO: empurrar forte ou rápido não dispara habilidade
      nenhuma — quem faz isso são os botões da direita. */
 }
+/* ===== TECLADO DO PC: WASD/setas = ANALOGICO (segurar) =====
+   Antes W/A/S/D disparavam habilidade na hora e nao andava:
+   no navegador do PC o lutador nao se mexia direito. Agora as
+   teclas seguradas viram o analogico: A/D (ou setas) anda
+   enquanto segurar, W pula, S agacha enquanto segurar. As
+   habilidades direcionais foram pra Z/X/C/V (1 jogador). */
+var kbHeld = {};                        /* teclas seguradas (e.code -> ate quando) */
+function kbDown(code){ return !!kbHeld[code] && kbHeld[code] > performance.now(); }
+function kbMoveDir(codes, st){
+  var up = codes.some(function(c){ return kbDown(c[0]); });
+  var down = codes.some(function(c){ return kbDown(c[1]); });
+  var left = codes.some(function(c){ return kbDown(c[2]); });
+  var right = codes.some(function(c){ return kbDown(c[3]); });
+  if (!up){ st.jumped = false; st.upHold = 0; }
+  if (up && !st.jumped) return "up";
+  if (down) return "down";
+  if (left && !right) return "left";
+  if (right && !left) return "right";
+  return null;
+}
+window.addEventListener("blur", function(){ kbHeld = {}; });
 function applyAnalog(dt){             /* só movimento: anda / pula / agacha */
   if (!P || fightState !== "fight" || domainClash) return;
-  if (analog.id === null || !analog.dir || analog.mag < .15) return;
+  var dir = analog.dir, mag = analog.mag, dx = analog.dx;
+  if (analog.id === null){            /* sem dedo: teclado do PC */
+    dir = kbMoveDir([["KeyW","KeyS","KeyA","KeyD"],
+                     ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]], analog);
+    if (!dir){
+      if (analog.crouched){ P.crouchT = Math.min(P.crouchT, .08); analog.crouched = false; }
+      analog.downHold = 0;
+      return;
+    }
+    mag = 1; dx = dir === "left" ? -1 : dir === "right" ? 1 : 0;
+  } else if (!dir || mag < .15) return;
   if (P.hp <= 0 || P.blocking || P.stun > 0 || P.dashT > 0) return;
   var canAct = P.cooldown <= .02 && P.air <= 0;
-  if (analog.dir === "left" || analog.dir === "right"){
+  if (dir === "left" || dir === "right"){
     if (!canAct) return;
     if (["idle","crouch"].indexOf(P.pose) < 0 && P.poseT > 0) return;
     P.crouchT = 0; if (P.pose === "crouch") P.pose = "idle";
-    var speed = 215 + 235 * analog.mag;        /* empurra mais = anda mais rápido */
-    P.x = Math.max(80, Math.min(W - 80, P.x + Math.sign(analog.dx) * speed * dt));
+    var speed = 215 + 235 * mag;        /* empurra mais = anda mais rápido */
+    P.x = Math.max(80, Math.min(W - 80, P.x + Math.sign(dx) * speed * dt));
     if (Math.random() < dt * 9)
-      burst(P.x - Math.sign(analog.dx) * 36, FLOOR - 6, "#cdb8ea", 2, 85);
-  } else if (analog.dir === "up"){
+      burst(P.x - Math.sign(dx) * 36, FLOOR - 6, "#cdb8ea", 2, 85);
+  } else if (dir === "up"){
     if (analog.jumped) return;
     analog.upHold += dt;
     if (analog.upHold >= .07 && canAct){
@@ -13482,7 +13552,7 @@ function applyAnalog(dt){             /* só movimento: anda / pula / agacha */
       flushPendingTap();
       doDoubleMove(P, "up");                   /* PULA (sem atacar) */
     }
-  } else if (analog.dir === "down"){
+  } else if (dir === "down"){
     analog.downHold += dt;
     if (analog.downHold >= .05 && canAct){      /* AGACHA enquanto segurar pra baixo */
       analog.crouched = true;
@@ -13632,7 +13702,19 @@ function applyMpAnalogs(dt){
   if (fightState !== "fight" || domainClash) return;
   mpAnalogs.forEach(function(st, idx){
     var f = mpFighter(idx);
-    if (!f || st.id === null || !st.dir || st.mag < .15) return;
+    if (!f) return;
+    if (st.id === null){              /* sem dedo: teclado (1P WASD, 2P setas) */
+      var kd = kbMoveDir([idx === 0 ? ["KeyW","KeyS","KeyA","KeyD"]
+                                    : ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]], st);
+      if (!kd){
+        if (st.crouched){ f.crouchT = Math.min(f.crouchT, .08); st.crouched = false; }
+        st.downHold = 0;
+        return;
+      }
+      st.dir = kd; st.mag = 1;
+      st.dx = kd === "left" ? -1 : kd === "right" ? 1 : 0;
+    }
+    if (!st.dir || st.mag < .15) return;
     if (f.hp <= 0 || f.blocking || f.stun > 0 || f.dashT > 0) return;
     var canAct = f.cooldown <= .02 && f.air <= 0;
     if (st.dir === "left" || st.dir === "right"){
@@ -13857,6 +13939,7 @@ function updateMpLabels(){
 })();
 
 document.addEventListener("keydown", function(e){
+  if (e.code) kbHeld[e.code] = 1e15;  /* segurar WASD/setas = analogico */
   if (screen === "home"){
     if (e.key === "Enter" || e.key === " "){ e.preventDefault(); $("playBtn").click(); }
     if (e.key === "t" || e.key === "T") $("trainingBtn").click();
@@ -13899,24 +13982,28 @@ document.addEventListener("keydown", function(e){
   }
   if (introPhase){ e.preventDefault(); skipIntro(); return; }
   if (multiMode){
-    /* teclado do multiplayer: 1P nas letras, 2P nas setas */
+    /* teclado do multiplayer: 1P anda no WASD e bate em Z/X/C/V+F;
+       2P anda nas setas e bate em N/M/,/. + / (soco) */
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]
+        .indexOf(e.code) >= 0){ e.preventDefault(); return; }  /* movimento segurado */
     if (k === "g"){ if (P) setBlocking(P, true); return; }
-    if (k === "/"){ if (C) setBlocking(C, true); return; }
-    var map1 = { a:"back", d:"fwd", w:"up", s:"down", f:"punch",
+    if (e.code === "ShiftRight"){ if (C) setBlocking(C, true); return; }
+    var map1 = { z:"back", x:"down", c:"up", v:"fwd", f:"punch",
                  r:"specialToggle", q:"domain", t:"transform" };
-    var map2 = { ArrowLeft:"fwd", ArrowRight:"back", ArrowUp:"up",
-                 ArrowDown:"down", ".":"punch", ",":"specialToggle",
-                 ";":"domain", m:"transform" };
+    var map2 = { n:"fwd", m:"down", ",":"up", ".":"back", "/":"punch",
+                 ";":"specialToggle", "'":"domain", b:"transform" };
     if (map1[k]){ e.preventDefault(); if (!e.repeat && P) playerInput(map1[k], P); return; }
     if (map2[k]){ e.preventDefault(); if (!e.repeat && C) playerInput(map2[k], C); return; }
     return;
   }
+  /* WASD e setas sao o ANALOGICO (segurar pra andar/pular/agachar,
+     ver applyAnalog); habilidade direcional fica em Z/X/C/V */
+  if (["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]
+      .indexOf(e.code) >= 0){ e.preventDefault(); return; }
   var map = {
-    ArrowRight:"fwd", d:"fwd", D:"fwd",
-    ArrowUp:"up", w:"up", W:"up",
-    ArrowDown:"down", s:"down", S:"down",
-    ArrowLeft:"back", a:"back", A:"back",
+    z:"back", Z:"back", x:"down", X:"down",
+    c:"up", C:"up", v:"fwd", V:"fwd",
     " ":"specialToggle", e:"specialToggle", E:"specialToggle",
     Enter:"domain", k:"domain", K:"domain",
     t:"transform", T:"transform",
@@ -13935,12 +14022,21 @@ document.addEventListener("keydown", function(e){
 });
 startAttract();   /* abertura de anime atras do menu inicial */
 document.addEventListener("keyup", function(e){
+  /* soltou: ainda vale por 170ms, pra toque rapidinho no W pular
+     e no A/D dar um passinho (igual empurrar o analogico) */
+  if (e.code) kbHeld[e.code] = performance.now() + 170;
   if (multiMode){
     if ((e.key === "g" || e.key === "G") && P) setBlocking(P, false);
-    if (e.key === "/" && C) setBlocking(C, false);
+    if (e.code === "ShiftRight" && C) setBlocking(C, false);
     return;
   }
   if ((e.key === "l" || e.key === "L" || e.key === "Shift") && P) setBlocking(P, false);
+});
+/* PC: depois de clicar num botao ele fica "focado" e Espaco/Enter
+   clicava nele de novo no meio da luta. Solta o foco ao clicar. */
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest ? e.target.closest("button") : null;
+  if (b && b.blur) b.blur();
 });
 
 /* ============================================================
@@ -14253,6 +14349,337 @@ document.addEventListener("keyup", function(e){
     btn.appendChild(rip);
     setTimeout(function(){ rip.remove(); }, 600);
   }, true);
+})();
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script>
+/* ============================================================
+   CONTA COM GMAIL + SAVE NA NUVEM (Supabase)
+   ------------------------------------------------------------
+   A pessoa entra com o Gmail (Google), a conta dela abre com
+   TODOS os dados do jogo (moedas, skins compradas/equipadas,
+   icone, vitorias, som, dificuldade, ultimo lutador/mapa) e
+   tudo que ela fizer salva sozinho na nuvem. Atualizou o jogo?
+   Os dados continuam na conta, nao perde nada.
+
+   >>> PARA ATIVAR (uma vez so, no painel do Supabase) <<<
+   1) Authentication > Providers > Google: ativar (Client ID e
+      Secret do Google Cloud).
+   2) Authentication > URL Configuration: Site URL =
+      https://heitor-fighters.vercel.app e Redirect URLs com
+      https://heitor-fighters.vercel.app/**
+   3) SQL Editor: rodar o SQL abaixo (cria a tabela de saves
+      com RLS: cada jogador so le/escreve a propria linha).
+
+   create table if not exists public.profiles (
+     id uuid primary key references auth.users(id) on delete cascade,
+     email text,
+     display_name text,
+     avatar_url text,
+     coins integer not null default 1700,
+     wins integer not null default 0,
+     matches integer not null default 0,
+     save_data jsonb not null default '{}'::jsonb,
+     updated_at timestamptz not null default now()
+   );
+   alter table public.profiles enable row level security;
+   create policy "ler o proprio save" on public.profiles
+     for select using (auth.uid() = id);
+   create policy "criar o proprio save" on public.profiles
+     for insert with check (auth.uid() = id);
+   create policy "atualizar o proprio save" on public.profiles
+     for update using (auth.uid() = id) with check (auth.uid() = id);
+
+   A chave abaixo e a PUBLISHABLE (publica, pode ficar no jogo);
+   quem protege os dados e o RLS acima. Nunca por a service_role.
+   ============================================================ */
+(function(){
+  var SUPABASE_URL = "https://ndexlgkhsxydwhlvusvv.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_o_q987mNZAC87-ylW_kKhQ_1_2Bd07D";
+  var sb = null, accountUser = null, cloudReady = false;
+  var totalWins = 0, totalMatches = 0;
+  var saveTimer = null, applyingCloud = false, countedToken = -1;
+
+  var btn = document.getElementById("accountBtn");
+  var label = document.getElementById("accountLabel");
+  var statusEl = document.getElementById("accountStatus");
+  var outBtn = document.getElementById("accountOutBtn");
+  if (!btn) return;
+
+  function setStatus(text, kind){
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.className = kind || "";
+    statusEl.id = "accountStatus";
+  }
+  function userName(u){
+    var m = (u && u.user_metadata) || {};
+    return m.full_name || m.name || (u && u.email ? u.email.split("@")[0] : "Jogador");
+  }
+  function refreshAccountUI(){
+    var nameEl = document.getElementById("playerName");
+    if (accountUser){
+      btn.classList.add("logged");
+      btn.setAttribute("aria-label", "Conta conectada: " + (accountUser.email || ""));
+      label.textContent = userName(accountUser);
+      outBtn.hidden = false;
+      if (nameEl) nameEl.textContent = userName(accountUser);
+    } else {
+      btn.classList.remove("logged");
+      btn.setAttribute("aria-label", "Entrar com Gmail para salvar seu progresso na conta");
+      label.textContent = "Entrar com Gmail";
+      outBtn.hidden = true;
+      if (nameEl) nameEl.textContent = "Jogador";
+    }
+  }
+
+  /* ---- o que entra no save: tudo que a pessoa fez no jogo ---- */
+  function collectSave(){
+    return {
+      v: 1,
+      coins: coins,
+      ownedSkins: ownedSkins,
+      equippedSkin: equippedSkin,
+      ownedIcons: ownedIcons,
+      equippedIcon: equippedIcon,
+      secretSkinRevealed: !!secretSkinRevealed,
+      soundOn: !!soundOn,
+      difficulty: difficulty,
+      wins: totalWins,
+      matches: totalMatches,
+      selected: selected,
+      selectedEnemy: selectedEnemy,
+      selectedPartner: selectedPartner,
+      selectedEnemy2: selectedEnemy2,
+      selectedMap: (typeof selectedMap !== "undefined" ? selectedMap : "dominio")
+    };
+  }
+  function validSkin(charId, skinId){
+    var list = (typeof SKINS !== "undefined" && SKINS[charId]) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === skinId) return true;
+    return false;
+  }
+  /* Aplica o save da nuvem SEM apagar o que a pessoa ja fez
+     nesta sessao antes de entrar: moedas/vitorias ficam com o
+     maior valor e skins/icones comprados se somam (uniao). */
+  function applySave(d){
+    if (!d || typeof d !== "object") return;
+    applyingCloud = true;
+    try {
+      if (typeof d.coins === "number" && isFinite(d.coins))
+        coins = Math.max(coins, Math.max(0, Math.floor(d.coins)));
+      if (d.ownedSkins && typeof d.ownedSkins === "object")
+        Object.keys(d.ownedSkins).forEach(function(k){
+          if (d.ownedSkins[k]) ownedSkins[k] = true;
+        });
+      if (d.equippedSkin && typeof d.equippedSkin === "object")
+        Object.keys(d.equippedSkin).forEach(function(id){
+          if (validSkin(id, d.equippedSkin[id]) &&
+              (d.equippedSkin[id] === "normal" || ownedSkins[id + ":" + d.equippedSkin[id]]))
+            equippedSkin[id] = d.equippedSkin[id];
+        });
+      if (d.ownedIcons && typeof d.ownedIcons === "object")
+        Object.keys(d.ownedIcons).forEach(function(k){
+          if (d.ownedIcons[k]) ownedIcons[k] = true;
+        });
+      if (d.equippedIcon && ownedIcons[d.equippedIcon])
+        equippedIcon = d.equippedIcon;
+      if (d.secretSkinRevealed) secretSkinRevealed = true;
+      if (typeof d.wins === "number") totalWins = Math.max(totalWins, d.wins | 0);
+      if (typeof d.matches === "number") totalMatches = Math.max(totalMatches, d.matches | 0);
+      if (typeof d.soundOn === "boolean"){
+        soundOn = d.soundOn;
+        var on = document.getElementById("soundOnBtn"), off = document.getElementById("soundOffBtn");
+        if (on){ on.classList.toggle("sel", soundOn); on.setAttribute("aria-pressed", soundOn); }
+        if (off){ off.classList.toggle("sel", !soundOn); off.setAttribute("aria-pressed", !soundOn); }
+      }
+      if (["facil","normal","dificil"].indexOf(d.difficulty) >= 0){
+        difficulty = d.difficulty;
+        var diffBtns = document.querySelectorAll("[data-diff]");
+        for (var i = 0; i < diffBtns.length; i++){
+          var sel = diffBtns[i].getAttribute("data-diff") === difficulty;
+          diffBtns[i].classList.toggle("sel", sel);
+          diffBtns[i].setAttribute("aria-pressed", sel);
+        }
+      }
+      if (typeof CHAR_IDS !== "undefined"){
+        if (CHAR_IDS.indexOf(d.selected) >= 0) selected = d.selected;
+        if (CHAR_IDS.indexOf(d.selectedEnemy) >= 0) selectedEnemy = d.selectedEnemy;
+        if (CHAR_IDS.indexOf(d.selectedPartner) >= 0) selectedPartner = d.selectedPartner;
+        if (CHAR_IDS.indexOf(d.selectedEnemy2) >= 0) selectedEnemy2 = d.selectedEnemy2;
+      }
+      if (["dominio","lua","escola","shinjuku"].indexOf(d.selectedMap) >= 0 &&
+          typeof selectedMap !== "undefined") selectedMap = d.selectedMap;
+      updateCoins();
+      updatePlayerBadge();
+      if (typeof applySkinsToSelection === "function") applySkinsToSelection();
+      if (typeof screen !== "undefined" && screen === "shop"){
+        buildShop(); buildIcons();
+      }
+    } finally { applyingCloud = false; }
+  }
+
+  function saveRow(){
+    var m = accountUser.user_metadata || {};
+    return {
+      id: accountUser.id,
+      email: accountUser.email || null,
+      display_name: userName(accountUser),
+      avatar_url: m.avatar_url || m.picture || null,
+      coins: coins,
+      wins: totalWins,
+      matches: totalMatches,
+      save_data: collectSave(),
+      updated_at: new Date().toISOString()
+    };
+  }
+  function saveCloud(){
+    if (!sb || !accountUser) return;
+    setStatus("Salvando na conta…");
+    sb.from("profiles").upsert(saveRow()).then(function(res){
+      if (res.error){
+        cloudReady = false;
+        setStatus("Conta ok · salvamento aguardando ativação", "warn");
+      } else {
+        cloudReady = true;
+        setStatus("☁ Salvo na conta · " + totalWins + (totalWins === 1 ? " vitória" : " vitórias"), "ok");
+      }
+    }).catch(function(){
+      setStatus("Sem internet · tenta salvar de novo já já", "warn");
+    });
+  }
+  function scheduleSave(){
+    if (applyingCloud || !accountUser) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveCloud, 700);   /* junta varias mudancas num save so */
+  }
+  function loadCloud(){
+    if (!sb || !accountUser) return;
+    setStatus("Abrindo sua conta…");
+    sb.from("profiles").select("*").eq("id", accountUser.id).maybeSingle()
+      .then(function(res){
+        if (res.error){
+          cloudReady = false;
+          setStatus("Conta ok · salvamento aguardando ativação", "warn");
+          return;
+        }
+        if (res.data){
+          var d = res.data.save_data || {};
+          if (typeof d.coins !== "number" && typeof res.data.coins === "number")
+            d.coins = res.data.coins;
+          if (typeof d.wins !== "number" && typeof res.data.wins === "number")
+            d.wins = res.data.wins;
+          if (typeof d.matches !== "number" && typeof res.data.matches === "number")
+            d.matches = res.data.matches;
+          applySave(d);                 /* abre TODOS os dados da conta */
+        }
+        saveCloud();                    /* grava o resultado (novo ou juntado) */
+      }).catch(function(){
+        setStatus("Sem internet pra abrir a conta", "warn");
+      });
+  }
+
+  /* ---- salva sozinho quando algo muda no jogo ---- */
+  function wrap(name, after){
+    var orig = window[name];
+    if (typeof orig !== "function") return;
+    window[name] = function(){
+      var r = orig.apply(this, arguments);
+      try { after.apply(this, arguments); } catch (e) {}
+      return r;
+    };
+  }
+  wrap("updateCoins", scheduleSave);        /* comprou skin/icone, ganhou moedas */
+  wrap("buildShop", scheduleSave);          /* equipou skin / revelou segredo */
+  wrap("buildIcons", scheduleSave);         /* equipou icone */
+  wrap("setSound", scheduleSave);
+  wrap("setDifficulty", scheduleSave);
+  wrap("selectChar", scheduleSave);
+  wrap("selectEnemy", scheduleSave);
+  wrap("selectPartner", scheduleSave);
+  wrap("selectEnemy2", scheduleSave);
+  wrap("selectMap", scheduleSave);
+  wrap("showMatchEnd", function(matchWinner){
+    if (typeof introToken !== "undefined" && countedToken === introToken) return;
+    countedToken = (typeof introToken !== "undefined" ? introToken : countedToken + 1);
+    totalMatches++;
+    var won = (typeof teamMode !== "undefined" && teamMode)
+      ? !!(matchWinner && matchWinner.team === 0)
+      : (typeof multiMode !== "undefined" && multiMode)
+        ? false
+        : !!(matchWinner && matchWinner.isPlayer);
+    if (won) totalWins++;
+    scheduleSave();
+  });
+  /* fechou/trocou de aba: salva na hora, sem esperar o debounce */
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "hidden" && accountUser){
+      clearTimeout(saveTimer); saveCloud();
+    }
+  });
+
+  /* ---- entrar / sair ---- */
+  btn.addEventListener("click", function(){
+    if (accountUser) return;
+    if (!sb){
+      setStatus("Carregando a conta… tenta de novo", "warn");
+      initSupabase();
+      return;
+    }
+    setStatus("Abrindo o Gmail…");
+    sb.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        /* volta pra URL do jogo (no Vercel: heitor-fighters.vercel.app) */
+        redirectTo: window.location.origin + window.location.pathname,
+        queryParams: { prompt: "select_account" }
+      }
+    }).then(function(res){
+      if (res.error) setStatus("Não deu pra entrar · tenta de novo", "warn");
+    }).catch(function(){
+      setStatus("Não deu pra entrar · tenta de novo", "warn");
+    });
+  });
+  outBtn.addEventListener("click", function(){
+    if (!sb) return;
+    clearTimeout(saveTimer);
+    saveCloud();                        /* ultimo save antes de sair */
+    setTimeout(function(){
+      sb.auth.signOut().then(function(){
+        accountUser = null; cloudReady = false;
+        refreshAccountUI();
+        setStatus("Salva seu progresso");
+      });
+    }, 350);
+  });
+
+  function onSession(session){
+    var user = session && session.user ? session.user : null;
+    var changed = (user && user.id) !== (accountUser && accountUser.id);
+    accountUser = user;
+    refreshAccountUI();
+    if (user && changed) loadCloud();
+    if (!user) setStatus("Salva seu progresso");
+  }
+  function initSupabase(){
+    if (sb || !window.supabase || !window.supabase.createClient) return;
+    try {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    } catch (e) { sb = null; return; }
+    sb.auth.getSession().then(function(res){
+      onSession(res && res.data ? res.data.session : null);
+    }).catch(function(){});
+    sb.auth.onAuthStateChange(function(event, session){
+      onSession(session);
+      /* voltou do Gmail: limpa o codigo da URL sem recarregar */
+      if (event === "SIGNED_IN" && window.history && window.history.replaceState &&
+          /[?&#](code|access_token)=/.test(window.location.href))
+        window.history.replaceState(null, "", window.location.pathname);
+    });
+  }
+  if (document.readyState === "complete") initSupabase();
+  else window.addEventListener("load", initSupabase);
+  refreshAccountUI();
 })();
 </script>
 </body>
