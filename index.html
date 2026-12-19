@@ -2116,6 +2116,7 @@
     .card h2{font-size:19px;margin:6px 0 2px}
     .card .who{display:block;font-size:12.5px;line-height:1.3;margin:0}
     .card ul{display:none}
+    .howto{display:none}
     .back-btn{flex:none;align-self:center;margin-top:8px}
     .maps{flex:1;min-height:0;width:100%;max-width:1100px;margin:0 auto;
       grid-template-rows:minmax(0,1fr);align-content:stretch}
@@ -2147,6 +2148,83 @@
     .skin-btn small{display:none}
     .skin-btn .equipped{font-size:8px;margin-top:2px}
     #shopBackBtn{flex:none;align-self:center;margin-top:8px}
+  }
+
+  /* ===== PC DE QUALQUER ALTURA: TODOS OS 11 APARECEM + LEVE =====
+     A correcao anterior so valia com a janela alta (mais de 620px).
+     Num notebook com zoom/escala do Windows a janela do navegador
+     fica mais baixa, caia nas regras de celular e os lutadores
+     sumiam de novo no Jogar e na Loja. Agora, com mouse (PC) ou
+     tela larga, a selecao e a loja SEMPRE usam a altura exata da
+     janela: 2 fileiras de 6, o desenho encolhe o quanto precisar
+     (flex + min-height:0) e ninguem cai pra fora da tela.
+     Desempenho: sai o filtro (brilho + sombra recortada) dos 11
+     desenhos animados — era repintura a cada quadro e travava;
+     o holofote claro atras de cada lutador continua, entao o
+     visual profissional fica o mesmo. O fundo colorido para de
+     se mexer (gradiente parado, mesmo visual, sem repintar). */
+  body::before{animation:none}
+  .card img,.shop-card img{filter:none;animation-duration:2.4s}
+  .card[aria-pressed="true"] img{filter:none}
+  @media(hover:hover) and (pointer:fine) and (min-width:701px),
+         (min-width:1000px){
+    .wrap{max-width:1280px;height:100dvh;overflow:hidden;padding:10px 16px 12px}
+    #menu,#shop{height:100%;min-height:0}
+    #menu .title,#shop .title{flex:none;font-size:min(42px,6.5dvh);margin:0;line-height:1.15}
+    #menu .subtitle,#shop .subtitle{flex:none;margin:2px 0 0;font-size:14px}
+    .mode-banner{flex:none;margin-bottom:4px}
+    .step.active{display:flex;flex-direction:column;flex:1;min-height:0;width:100%}
+    .pick-label{flex:none;margin:6px 0 2px}
+    .step-hint,.step-summary{flex:none;margin:2px 0 6px}
+    .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+      grid-template-rows:repeat(2,minmax(0,1fr));
+      flex:1;min-height:0;width:100%;max-width:1240px;margin:0 auto;gap:10px}
+    .card{max-width:none;height:auto;min-height:0;overflow:hidden;
+      padding:26px 8px 8px;justify-content:flex-start}
+    .card img{flex:1 1 0;min-height:0;width:100%;height:auto;object-fit:contain}
+    .card h2{flex:none;font-size:19px;margin:6px 0 2px}
+    .card .who{flex:none;display:block;font-size:12.5px;line-height:1.3;margin:0}
+    .card ul{display:none}
+    .back-btn{flex:none;align-self:center;margin-top:8px}
+    .maps{flex:1;min-height:0;width:100%;max-width:1100px;margin:0 auto;
+      grid-template-rows:minmax(0,1fr);align-content:stretch}
+    .map-btn{display:flex;flex-direction:column;align-items:stretch;
+      min-height:0;overflow:hidden}
+    .map-btn canvas{flex:1;min-height:0;width:100%;height:auto;object-fit:cover}
+    .step3-actions{flex:none;display:flex;flex-direction:row;align-items:center;
+      justify-content:center;gap:14px;margin-top:10px}
+    #fightBtn{flex:none;align-self:center;margin-top:0}
+    .step3-actions .back-btn{margin-top:0}
+    #shop{padding-top:0}
+    .shop-tabs{flex:none;margin-top:6px}
+    .shop-msg{flex:none}
+    .shop-grid{flex:1;min-height:0;width:100%;max-width:1240px;
+      grid-template-columns:repeat(6,minmax(0,1fr));
+      grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;margin:8px auto 0}
+    .shop-card{display:grid;grid-template-columns:42% 1fr;
+      grid-template-rows:auto repeat(4,minmax(0,1fr));column-gap:8px;
+      min-height:0;overflow:hidden;padding:8px}
+    .shop-card img{grid-row:1/span 5;align-self:center;justify-self:center;
+      width:100%;height:100%;min-height:0;object-fit:contain}
+    .shop-card h2{grid-column:2;align-self:center;text-align:left;
+      font-size:14px;line-height:1.35;margin:0}
+    .skin-btn{grid-column:2;display:flex;align-items:center;justify-content:center;
+      flex-wrap:wrap;column-gap:4px;min-height:0;margin-top:5px;padding:3px 4px;
+      font-size:12.5px;line-height:1.2;letter-spacing:.02em;overflow-wrap:anywhere}
+    .skin-btn small{display:none}
+    .skin-btn .equipped{font-size:8px;margin-top:2px}
+    .icon-grid{flex:1;min-height:0}
+    #shopBackBtn{flex:none;align-self:center;margin-top:8px}
+  }
+  /* janela de PC baixinha: some o texto extra, o lutador fica */
+  @media(hover:hover) and (pointer:fine) and (min-width:701px) and (max-height:660px),
+         (min-width:1000px) and (max-height:660px){
+    #menu .subtitle,#shop .subtitle,.card .who,.step-hint{display:none}
+    .card{padding-top:22px}
+    .card h2{font-size:16px;margin:3px 0 0}
+    .pick-label{margin:3px 0 0}
+    .shop-tab{padding:7px 14px;font-size:11.5px}
+    .back-btn,#shopBackBtn{margin-top:6px;min-height:38px;padding:7px 20px}
   }
 </style>
 </head>
@@ -5177,6 +5255,7 @@ $("trainingBtn").addEventListener("click", function(){
   showSelection();
 });
 $("settingsBtn").addEventListener("click", function(){
+  stopAttract();
   beep(660, .12, "square", .06);
   $("homeMenu").style.display = "none";
   $("settings").style.display = "block";
@@ -5184,6 +5263,7 @@ $("settingsBtn").addEventListener("click", function(){
   window.scrollTo(0, 0);
 });
 $("settingsBackBtn").addEventListener("click", function(){
+  startAttract();
   beep(440, .12, "square", .06);
   $("settings").style.display = "none";
   $("homeMenu").style.display = "flex";
@@ -5448,6 +5528,7 @@ $("tabIcons").addEventListener("click", function(){
   beep(1047, .12, "square", .06); buildIcons(); setShopPage("icons");
 });
 $("shopBtn").addEventListener("click", function(){
+  stopAttract();
   beep(880, .12, "square", .06);
   $("shopMsg").textContent = "";
   buildShop();
@@ -5459,6 +5540,7 @@ $("shopBtn").addEventListener("click", function(){
   window.scrollTo(0, 0);
 });
 $("shopBackBtn").addEventListener("click", function(){
+  startAttract();
   beep(440, .12, "square", .06);
   $("shop").style.display = "none";
   $("homeMenu").style.display = "flex";
@@ -13274,7 +13356,7 @@ function demoUpdateFighter(f, foe, dt){
 function attractFrame(ts){
   if (!attractOn) return;
   attractRaf = requestAnimationFrame(attractFrame);
-  if (ts - attractLast < 50) return;   /* ~20fps no menu: leve e bonito */
+  if (ts - attractLast < 66) return;   /* ~15fps no menu: leve e bonito */
   var dt = Math.min(.05, (ts - attractLast) / 1000);
   attractLast = ts;
   var t = ts / 1000;
