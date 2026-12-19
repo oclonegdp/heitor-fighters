@@ -3409,7 +3409,7 @@ function drawEclipseWings(ctx, h, scale, t, atkS){
 /* Inclina o corpo igual um rotate, mas com shear: a linha dos pes
    (y=0) nao se mexe, entao nenhum pe levanta nem afunda no chao. */
 function leanFeet(ctx, ang){ ctx.transform(1, 0, -Math.tan(ang), 1, 0, 0); }
-function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash, mirrorAlt, transformed, skinTransformed, fallP, socoP, spinP, atkP){
+function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash, mirrorAlt, transformed, skinTransformed, fallP, socoP, spinP, atkP, walkP, walkAmt, walkDir, crouchP){
   var spritePose = "idle";
   if (pose === "punch" || pose === "jab" || pose === "socao") spritePose = "punch";
   else if (pose === "kick") spritePose = "kick";
@@ -3462,7 +3462,27 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
   var squash = idle ? (0.988 + guard * 0.014) : 1; /* corpo sobe/desce pouquinho, sola fixa */
   var wSquash = idle ? (1.008 - guard * 0.01) : 1;
   if (pose === "block"){ squash = .9 + Math.sin(t * 8) * .012; wSquash = 1.05; }  /* agachado atras do escudo */
-  if (pose === "crouch"){ squash = .56 + Math.sin(t * 7) * .015; wSquash = 1.15; } /* AGACHADO bem baixinho */
+  /* ANDANDO: passos de verdade — o corpo sobe e desce a cada passo
+     (sola sempre no chao), sem deslizar duro. walkP = fase do passo,
+     walkAmt = quanto esta andando (0..1), walkDir = +1 pra frente
+     (pro lado que encara) ou -1 andando pra tras. */
+  var walking = idle && walkAmt > .02 && !(fallP > 0);
+  var wAmt = walking ? Math.min(1, walkAmt) : 0;
+  var wDir = walkDir < 0 ? -1 : 1;
+  var stepSin = Math.sin(walkP || 0), stepCos = Math.cos(walkP || 0);
+  if (walking){
+    squash = squash * (1 - wAmt) + (.972 + Math.abs(stepCos) * .038) * wAmt; /* quica a cada passo */
+    wSquash = wSquash * (1 - wAmt) + (1.012 - Math.abs(stepCos) * .016) * wAmt;
+  }
+  /* AGACHANDO CURVADO: nao achata de uma vez — o tronco vai
+     inclinando pra frente e os joelhos dobram (squash a partir da
+     sola) conforme crouchP sobe de 0 a 1; ao soltar, levanta igual. */
+  var crP = crouchP == null ? (pose === "crouch" ? 1 : 0) : Math.max(0, Math.min(1, crouchP));
+  var crE = crP * crP * (3 - 2 * crP);            /* entrada/saida suaves */
+  if (crE > .01 && pose !== "ko" && !(fallP > 0)){
+    squash = squash * (1 - crE) + (.60 + Math.sin(t * 7) * .012) * crE;
+    wSquash = wSquash * (1 - crE) + 1.14 * crE;
+  }
   if (pose === "dash"){ squash = .88; wSquash = 1.09; }                            /* avancando inclinado */
   /* SOCAO da Maki (igual ao soco no Naoya): socoP -1 = punho puxado
      pra tras carregando, 0 = guarda, 1 = soco reto esticado na cara */
@@ -3606,7 +3626,9 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
     ctx.restore();
   }
 
-  if (idle) leanFeet(ctx, Math.sin(cyc) * .03);   /* corpo balancando na guarda, pes plantados */
+  if (idle && crE > .01) leanFeet(ctx, .17 * crE);   /* levantando do agachado, ainda curvado */
+  else if (walking) leanFeet(ctx, wDir * .085 * wAmt + stepSin * .04 * wAmt); /* inclinado andando, balancando a cada passo */
+  else if (idle) leanFeet(ctx, Math.sin(cyc) * .03);   /* corpo balancando na guarda, pes plantados */
   else if (pose === "block"){ leanFeet(ctx, -.07);   /* inclinado pra tras, segurando o escudo */
     if (blockFlash > 0) ctx.translate(Math.sin(t * 70) * 4 * blockFlash, 0); }
   else if (fallP > 0){ var fe = fallP * fallP * (3 - 2 * fallP); ctx.rotate(-1.42 * fe); ctx.translate(-h*.08 * fe, -h*.1 * fe); } /* caindo/levantando depois do socao */
@@ -3626,7 +3648,7 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
   else if (pose === "flee") leanFeet(ctx, -.1);
   else if (pose === "dash") leanFeet(ctx, .2);        /* corpo inclinado pra frente */
   else if (pose === "dodge") leanFeet(ctx, -.24);     /* corpo jogado pra tras */
-  else if (pose === "crouch") leanFeet(ctx, .09);
+  else if (pose === "crouch") leanFeet(ctx, .17 * Math.max(crE, .001));   /* tronco curvado pra frente */
   else if (pose === "jump") ctx.rotate(-.05);
   else if (pose === "sit") leanFeet(ctx, -.045);                                       /* encostado pra tras na cadeira */
   else if (pose === "laugh") leanFeet(ctx, -.13 + Math.sin(t * 11) * .045);            /* risada maligna */
@@ -3654,7 +3676,34 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
   var drawIm = filters.length ? filteredSprite(im, filters.join(" ")) : im;
   /* FORMA ECLIPSE: as asas batendo atras do corpo */
   if (useEclipse) drawEclipseWings(ctx, h, scale, t, atkS);
-  ctx.drawImage(drawIm, -w * wSquash * (sitting ? .5 : ANCHOR[anchorId][effPose]), -h * squash, w * wSquash, h * squash);
+  var baseX = -w * wSquash * (sitting ? .5 : ANCHOR[anchorId][effPose]);
+  if ((walking || crE > .02) && !sitting){
+    /* Desenha o sprite em faixas horizontais deslocadas: andando,
+       as pernas (faixas de baixo) balancam pra frente/tras
+       alternando o passo e o tronco balanca ao contrario; agachado,
+       as faixas de cima (cabeca/ombros) avancam pra frente com os
+       pes parados — o corpo CURVA em vez de so achatar. */
+    var bands = 16, sw = drawIm.naturalWidth || drawIm.width, sh = drawIm.naturalHeight || drawIm.height;
+    var swing = stepSin * h * .085 * wAmt * wDir;
+    for (var bd = 0; bd < bands; bd++){
+      var depth = (bd + .5) / bands;              /* 0 = cabeca, 1 = sola */
+      var off = 0;
+      if (walking){
+        var legK = Math.max(0, (depth - .52) / .48);
+        off += swing * legK * legK;               /* pernas dando o passo */
+        off -= swing * .22 * (1 - depth);         /* tronco/ombros ao contrario */
+      }
+      if (crE > .02){
+        var bowK = Math.pow(1 - depth, 1.6);
+        off += crE * h * .15 * bowK;              /* cabeca/tronco curvando pra frente, pes fixos */
+      }
+      ctx.drawImage(drawIm, 0, sh * bd / bands, sw, sh / bands + 1,
+        baseX + off, -h * squash + h * squash * bd / bands,
+        w * wSquash, h * squash / bands + 1);
+    }
+  } else {
+    ctx.drawImage(drawIm, baseX, -h * squash, w * wSquash, h * squash);
+  }
   /* FORMA ECLIPSE: olho TODO PRETO com uma pontinha branca na pupila
      (reforcado por cima do sprite, em todas as poses) */
   if (useEclipse && pose !== "ko"){
@@ -12268,6 +12317,29 @@ function updateFighter(f, dt){
   if (Math.abs(f.vx) < 4) f.vx = 0;
   if (fightState !== "relay")   /* na troca, o parceiro entra de fora da tela */
     f.x = Math.max(80, Math.min(W - 80, f.x));
+  /* ANIMACAO DE ANDAR: mede quanto o lutador realmente se deslocou
+     no chao em pose de guarda (analogico, teclado, IA, multiplayer)
+     e avanca a fase dos passos pela distancia — pe alternando, sem
+     deslizar duro. Poeirinha a cada passo que toca o chao. */
+  if (f._lastX == null) f._lastX = f.x;
+  var walkDx = f.x - f._lastX;
+  f._lastX = f.x;
+  var canWalk = f.pose === "idle" && f.air <= 0 && f.hp > 0 && f.dashT <= 0 && !f.blocking;
+  if (canWalk && Math.abs(walkDx) > .4 && Math.abs(walkDx) < 42){
+    var prevStep = Math.floor((f.walkP || 0) / Math.PI);
+    f.walkP = (f.walkP || 0) + Math.abs(walkDx) / 190 * Math.PI * 2;
+    f.walkDir = (walkDx > 0 ? 1 : -1) * f.dir;   /* +1 andando pra frente, -1 pra tras */
+    f.walkAmt = Math.min(1, (f.walkAmt || 0) + dt * 9);
+    if (Math.floor(f.walkP / Math.PI) !== prevStep && f.walkAmt > .35)
+      burst(f.x - Math.sign(walkDx) * 30, GROUND_Y - 3, "#cdb8ea", 3, 70);  /* poeira do passo */
+  } else {
+    f.walkAmt = Math.max(0, (f.walkAmt || 0) - dt * 7);   /* para suave, sem travar seco */
+  }
+  /* AGACHAR CURVANDO: crouchAmt sobe/desce suave e o desenho curva
+     o tronco conforme ele — entrar e sair do agachado animados. */
+  var crouchTarget = (f.pose === "crouch" && f.hp > 0) ? 1 : 0;
+  f.crouchAmt = Math.max(0, Math.min(1, (f.crouchAmt || 0) +
+    (crouchTarget ? dt * 6.5 : -dt * 8)));
 }
 
 function loop(ts){
@@ -12949,7 +13021,8 @@ function loop(ts){
       drawFighter(ctx, visualChar(f), f.x, f.y - f.air, f.dir, f.pose, t, isTrans ? baseScale * (f.c.id === "megumi" ? 1.18 : f.c.id === "naruto" ? 1.1 : 1.06) : baseScale, alpha,
         f.hurtFlash > .3 ? "flash" : false, f.blockFlash,
         f.tintAlt, isTrans, f.transformT > 0 || f.introSkin, f.fallP, f.socoP, f.spinP,
-        (f.poseAge || 0) / (f.poseDur || .4));
+        (f.poseAge || 0) / (f.poseDur || .4),
+        f.walkP || 0, f.air > 0 ? 0 : (f.walkAmt || 0), f.walkDir || 1, f.crouchAmt || 0);
     }
     if (teamMode && fightState !== "entrance"){
       /* nome + barrinha de vida na cabeca de cada lutador do 2v2 */
