@@ -3476,15 +3476,16 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
     squash = squash * (1 - wAmt) + 1 * wAmt;
     wSquash = wSquash * (1 - wAmt) + 1 * wAmt;
   }
-  /* AGACHANDO igual a foto: agachado fundo, joelhos bem dobrados,
-     tronco curvado pra frente, cabeca baixa e braco descendo ate
-     o joelho — tudo nas pecas do corpo abaixo, sem achatar o
-     desenho. crouchP sobe/desce suave: desce e levanta animado. */
+  /* AGACHANDO tipo Street Fighter, no esqueleto invisivel abaixo:
+     quadril desce, joelhos dobram com os pes plantados, COLUNA
+     RETA inclinada so um pouquinho pra frente e cabeca alinhada
+     olhando pra frente — nada de tronco quebrado sem coluna.
+     crouchP sobe/desce suave: desce e levanta animado. */
   var crP = crouchP == null ? (pose === "crouch" ? 1 : 0) : Math.max(0, Math.min(1, crouchP));
   var crE = crP * crP * (3 - 2 * crP);            /* entrada/saida suaves */
   if (crE > .01 && pose !== "ko" && !(fallP > 0)){
     squash = squash * (1 - crE) + 1 * crE;
-    wSquash = wSquash * (1 - crE) + 1.05 * crE;
+    wSquash = wSquash * (1 - crE) + 1.04 * crE;
   }
   if (pose === "dash"){ squash = .88; wSquash = 1.09; }                            /* avancando inclinado */
   /* SOCAO da Maki (igual ao soco no Naoya): socoP -1 = punho puxado
@@ -3629,7 +3630,7 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
     ctx.restore();
   }
 
-  if (idle && crE > .01) { /* curvado nas pecas do corpo, sem entortar o desenho todo */ }
+  if (idle && crE > .01) { /* agachando/levantando no esqueleto invisivel abaixo */ }
   else if (walking) { /* inclinacao e balanco nas pecas do corpo */ }
   else if (idle) leanFeet(ctx, Math.sin(cyc) * .03);   /* corpo balancando na guarda, pes plantados */
   else if (pose === "block"){ leanFeet(ctx, -.07);   /* inclinado pra tras, segurando o escudo */
@@ -3651,7 +3652,7 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
   else if (pose === "flee") leanFeet(ctx, -.1);
   else if (pose === "dash") leanFeet(ctx, .2);        /* corpo inclinado pra frente */
   else if (pose === "dodge") leanFeet(ctx, -.24);     /* corpo jogado pra tras */
-  else if (pose === "crouch") { /* tronco curvado nas pecas do corpo */ }
+  else if (pose === "crouch") { /* coluna reta no esqueleto invisivel abaixo */ }
   else if (pose === "jump") ctx.rotate(-.05);
   else if (pose === "sit") leanFeet(ctx, -.045);                                       /* encostado pra tras na cadeira */
   else if (pose === "laugh") leanFeet(ctx, -.13 + Math.sin(t * 11) * .045);            /* risada maligna */
@@ -3680,54 +3681,84 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
   /* FORMA ECLIPSE: as asas batendo atras do corpo */
   if (useEclipse) drawEclipseWings(ctx, h, scale, t, atkS);
   var baseX = -w * wSquash * (sitting ? .5 : ANCHOR[anchorId][effPose]);
+  var rigHeadPoint = null;   /* onde um ponto da cabeca foi parar no esqueleto */
   if ((walking || crE > .02) && !sitting && pose !== "ko" && !(fallP > 0)){
-    /* CORPO EM PECAS RIGIDAS (sem deformar nem esticar o desenho):
-       perna de tras, braco de tras, perna da frente, quadril,
-       cabeca/tronco e braco da frente — cada peca gira inteira no
-       seu eixo (ombro, cintura, quadril/pe), igual boneco articulado.
-       ANDANDO: bracos balancam alternados com as pernas (braco da
-       frente vai pra frente quando a perna de tras vai), passo com
-       pe levantando e corpo quicando pouquinho, pes no chao.
-       AGACHADO (igual a foto): joelhos dobram e abrem, tronco curva
-       pra frente, cabeca baixa e o braco da frente desce ate o
-       joelho. Parado (amplitude zero) as pecas encaixam e o desenho
-       fica identico ao sprite. */
+    /* ===== ESQUELETO INVISIVEL (rig de ossos) =====
+       Por dentro do desenho tem um esqueleto que ninguem ve na
+       tela: pes, quadril, coluna, pescoco/cabeca e ombros/bracos.
+       Cada pedaco do sprite fica preso no seu osso e gira junto
+       com ele: cabeca e bracos sao filhos da coluna, entao nunca
+       se separam do tronco; as pernas ligam o quadril ao pe
+       plantado no chao. Parado, o esqueleto esta na pose do
+       desenho e os pedacos encaixam identicos ao sprite.
+       ANDANDO: bracos e pernas alternam (braco da frente vai pra
+       frente quando a perna de tras vai), o pe levanta a cada
+       passo e o quadril quica pouquinho.
+       AGACHADO (tipo Street Fighter): o quadril desce, os joelhos
+       dobram (a perna encurta com o pe plantado), a COLUNA fica
+       RETA inclinada so uns 17 graus pra frente, a cabeca
+       acompanha o tronco olhando pra frente (nao cai) e os bracos
+       ficam em guarda, o da frente descendo um pouco pro joelho. */
     var sw = drawIm.naturalWidth || drawIm.width, sh = drawIm.naturalHeight || drawIm.height;
     var Wd = w * wSquash, Hd = h * squash, x0 = baseX, y0 = -Hd;
     var e = crE, wa = wAmt * (1 - e);
     var sp = stepSin * wDir, cp = stepCos * wDir;
-    var bobY = -Math.abs(stepCos) * h * .02 * wa;             /* quica a cada passo */
-    var torsoDy = bobY + h * .24 * e + Math.sin(t * 7) * h * .006 * e;  /* desce agachando + respira */
-    var torsoDx = h * .09 * e + sp * h * .012 * wa;
-    var torsoRot = .28 * e + wDir * .06 * wa - sp * .05 * wa; /* curvado pra frente / inclinado andando */
-    var legPivotY = .56 + .42 * e;                            /* andando gira no quadril; agachado, no pe plantado */
-    var legScaleY = 1 - .36 * e;                              /* joelhos dobrados encurtam a perna */
-    var liftF = Math.max(0, cp) * h * .05 * wa;               /* pe da frente levanta no passo */
-    var liftB = Math.max(0, -cp) * h * .05 * wa;              /* pe de tras levanta no outro passo */
-    var slice = function(fx, fy, fw, fh, pvx, pvy, rot, dx, dy, sy){
+    /* proporcoes do esqueleto (fracao da altura do desenho):
+       o Sukuna miniatura e chibi — cabecao, pescoco e quadril
+       bem mais embaixo que os outros lutadores */
+    var py = c.id === "sukuna" ? .68 : .56;                       /* altura da junta do quadril */
+    var ny = c.id === "sukuna" ? .40 : .24;                       /* altura da junta do pescoco */
+    var shy = c.id === "sukuna" ? .46 : .30;                      /* altura das juntas dos ombros */
+    /* --- juntas do esqueleto --- */
+    var bobY = -Math.abs(stepCos) * h * .02 * wa;                 /* quadril quica a cada passo */
+    var pelvis = { x: x0 + .50 * Wd - h * .012 * e + sp * h * .012 * wa,
+                   y: y0 + py * Hd + h * (1 - py) * .31 * e + bobY + Math.sin(t * 7) * h * .006 * e };
+    var spineAng = .30 * e + (wDir * .06 - sp * .05) * wa;        /* coluna reta: no maximo ~17 graus */
+    var spineSquash = 1 - .07 * e;                                /* coluna comprime so um pouquinho */
+    var ca = Math.cos(spineAng), sa = Math.sin(spineAng);
+    var spinePoint = function(fx, fy){   /* ponto do tronco seguindo a coluna */
+      var ox = (fx - .50) * Wd, oy = (fy - py) * Hd * spineSquash;
+      return { x: pelvis.x + ox * ca - oy * sa, y: pelvis.y + ox * sa + oy * ca };
+    };
+    var neck = spinePoint(.50, ny);                               /* pescoco no topo da coluna */
+    var shB = spinePoint(.40, shy), shF = spinePoint(.60, shy);   /* ombros filhos da coluna */
+    var headAng = spineAng * .6;                                  /* cabeca alinhada, olhando pra frente */
+    rigHeadPoint = function(fx, fy){   /* ponto do desenho preso no osso da cabeca */
+      var ox = (fx - .50) * Wd, oy = (fy - ny) * Hd;
+      var hc = Math.cos(headAng), hs = Math.sin(headAng);
+      return { x: neck.x + ox * hc - oy * hs, y: neck.y + ox * hs + oy * hc };
+    };
+    var pelvisAng = spineAng * .45;
+    var pa = Math.cos(pelvisAng), ps = Math.sin(pelvisAng);
+    var hipB = { x: pelvis.x - .06 * Wd * pa, y: pelvis.y - .06 * Wd * ps };
+    var hipF = { x: pelvis.x + .06 * Wd * pa, y: pelvis.y + .06 * Wd * ps };
+    var footB = { x: x0 + .44 * Wd + sp * h * .075 * wa, y: -Math.max(0, -cp) * h * .05 * wa };
+    var footF = { x: x0 + .56 * Wd - sp * h * .075 * wa, y: -Math.max(0, cp) * h * .05 * wa };
+    /* desenha um pedaco do sprite preso numa junta do esqueleto */
+    var bone = function(fx, fy, fw, fh, pvx, pvy, j, rot, sy){
       ctx.save();
-      ctx.translate(x0 + pvx * Wd + dx, y0 + pvy * Hd + dy);
+      ctx.translate(j.x, j.y);
       ctx.rotate(rot);
       if (sy && sy !== 1) ctx.scale(1, sy);
       ctx.drawImage(drawIm, sw * fx, sh * fy, sw * fw, sh * fh,
         (fx - pvx) * Wd, (fy - pvy) * Hd, fw * Wd, fh * Hd);
       ctx.restore();
     };
-    /* perna de tras: passo contrario ao braco de tras */
-    slice(0, .50, .56, .50, .44, legPivotY, -sp * .17 * wa - .20 * e, -w * .05 * e, -liftB, legScaleY);
-    /* braco de tras: balanca andando; agachado desce junto do corpo */
-    slice(0, .24, .50, .36, .40, .30, sp * .42 * wa + .45 * e, torsoDx, torsoDy * .92);
-    /* perna da frente */
-    slice(.44, .50, .56, .50, .56, legPivotY, sp * .17 * wa + .24 * e, w * .05 * e, -liftF, legScaleY);
-    /* quadril/cintura: tampa a junta das pernas */
-    slice(.22, .46, .56, .20, .50, .56, torsoRot * .55, torsoDx * .7, torsoDy * .8, 1 - .18 * e);
-    /* cabeca e tronco: balanca ao contrario dos bracos andando;
-       agachado curva pra frente com a cabeca baixa */
-    slice(0, 0, 1, .24, .50, .58, torsoRot, torsoDx, torsoDy);
-    slice(.36, .24, .28, .40, .50, .58, torsoRot, torsoDx, torsoDy);
-    /* braco da frente: balanca contrario a perna da frente;
-       agachado desce ate apoiar no joelho, igual a foto */
-    slice(.50, .24, .50, .36, .60, .30, -sp * .42 * wa + 1.15 * e, torsoDx, torsoDy * .92);
+    /* perna: osso do quadril ate o pe; agachado o osso encurta
+       (joelho dobrado) com o pe plantado no mesmo lugar */
+    var leg = function(fx, footFx, hip, foot, kneeOut){
+      var dx = foot.x - hip.x, dy = foot.y - hip.y;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      bone(fx, py - .06, .56, 1.06 - py, footFx, 1, foot,
+        Math.atan2(-dx, dy) + kneeOut, len / ((1 - py) * Hd));
+    };
+    leg(0, .44, hipB, footB, -.03 * e);                           /* perna de tras */
+    bone(0, ny, .50, py + .04 - ny, .40, shy, shB, spineAng + sp * .42 * wa + .06 * e, 1);   /* braco de tras */
+    leg(.44, .56, hipF, footF, .03 * e);                          /* perna da frente */
+    bone(.22, py - .10, .56, .20, .50, py, pelvis, pelvisAng, 1 - .08 * e);                  /* quadril: tampa a junta */
+    bone(.36, ny - .04, .28, py - ny + .12, .50, py, pelvis, spineAng, spineSquash);         /* tronco na coluna reta */
+    bone(0, 0, 1, ny + (c.id === "sukuna" ? .01 : .03), .50, ny, neck, headAng, 1);          /* cabeca no pescoco */
+    bone(.50, ny, .50, py + .04 - ny, .60, shy, shF, spineAng - sp * .42 * wa + .15 * e, 1); /* braco da frente em guarda */
   } else {
     ctx.drawImage(drawIm, baseX, -h * squash, w * wSquash, h * squash);
   }
@@ -3737,8 +3768,10 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
     var eyePos = { idle:[[.534,.203]], punch:[[.594,.246]], kick:[[.598,.243]],
                    cast:[[.44,.308],[.497,.309]] }[effPose] || [[.534,.203]];
     eyePos.forEach(function(ep){
-      var ex = (ep[0] - ANCHOR.eclipse[effPose]) * w * wSquash;
-      var ey = -h * squash * (1 - ep[1]);
+      var ex, ey;
+      if (rigHeadPoint){ var rp = rigHeadPoint(ep[0], ep[1]); ex = rp.x; ey = rp.y; }
+      else { ex = (ep[0] - ANCHOR.eclipse[effPose]) * w * wSquash;
+             ey = -h * squash * (1 - ep[1]); }
       ctx.save();
       ctx.fillStyle = "#05050a";
       ctx.beginPath();
@@ -12362,8 +12395,9 @@ function updateFighter(f, dt){
   } else {
     f.walkAmt = Math.max(0, (f.walkAmt || 0) - dt * 7);   /* para suave, sem travar seco */
   }
-  /* AGACHAR CURVANDO: crouchAmt sobe/desce suave e o desenho curva
-     o tronco conforme ele — entrar e sair do agachado animados. */
+  /* AGACHAR NO ESQUELETO: crouchAmt sobe/desce suave e o rig de
+     ossos desce o quadril com a coluna reta conforme ele —
+     entrar e sair do agachado animados. */
   var crouchTarget = (f.pose === "crouch" && f.hp > 0) ? 1 : 0;
   f.crouchAmt = Math.max(0, Math.min(1, (f.crouchAmt || 0) +
     (crouchTarget ? dt * 4.5 : -dt * 5.5)));   /* desce e levanta suave, sem pular de pose */
