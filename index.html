@@ -376,7 +376,7 @@
   .hp,.hp-ghost{position:absolute;top:0;bottom:0;left:0;height:100%}
   .side.right .hp,.side.right .hp-ghost{left:auto;right:0}
   .hp{z-index:1;background:linear-gradient(180deg,#fff6a8 0%,#ffd23e 45%,#ff9a1f 100%);transition:width .14s}
-  .hp-ghost{z-index:0;background:#ff3355;transition:width .85s ease .45s}  /* dano vermelho atrasado */
+  .hp-ghost{z-index:0;background:linear-gradient(180deg,#ffffff,#ffe98a 60%,#ffd23e);transition:width .85s ease .45s}  /* dano recente branco/amarelo, drena atrasado */
   .hp.low{background:linear-gradient(180deg,#ffb03e,#e8002d);animation:pulse .4s infinite alternate}
   .ebar{position:relative;height:13px;border:2px solid #7ee7ff;border-radius:3px;background:#06182e;box-shadow:0 2px 0 #000}
   .energy{position:absolute;top:0;bottom:0;left:0;height:100%}
@@ -441,6 +441,10 @@
     background:linear-gradient(180deg,#fff 10%,#ffd23e 45%,#ff5a1f 78%,#c4002e);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 5px 0 #2a0010) drop-shadow(0 10px 20px rgba(255,90,0,.55))}
+  .combo-num.hot{background:linear-gradient(180deg,#fff 8%,#ffb03e 34%,#ff4d2e 66%,#c4002e);
+    -webkit-background-clip:text;background-clip:text}
+  .combo-num.max{background:linear-gradient(180deg,#fff 8%,#7ee7ff 34%,#a855f7 68%,#ff2e88);
+    -webkit-background-clip:text;background-clip:text}
   .combo-label{font-family:"Press Start 2P",monospace;font-size:clamp(12px,2.8vw,26px);font-size:2.7cqw;
     color:#fff;letter-spacing:2px;margin-top:6px;text-shadow:3px 3px 0 #c4002e,-1px -1px 0 #000,1px -1px 0 #000}
   /* Banners gigantes: ROUND 1 / FIGHT! / K.O.! */
@@ -671,7 +675,9 @@
     .settings-box .opt-row:nth-of-type(1){grid-column:1;grid-row:2}
     .settings-box h2:nth-of-type(2){grid-column:2;grid-row:1}
     .settings-box .opt-row:nth-of-type(2){grid-column:2;grid-row:2}
-    #settingsBackBtn{grid-column:1/-1;grid-row:3;justify-self:center;margin-top:14px}
+    .settings-box h2:nth-of-type(3){grid-column:1/-1;grid-row:3}
+    .settings-box .opt-row:nth-of-type(3){grid-column:1/-1;grid-row:4}
+    #settingsBackBtn{grid-column:1/-1;grid-row:5;justify-self:center;margin-top:14px}
   }
   /* celular deitado (tela baixinha): tudo cabe sem rolar muito */
   @media(orientation:landscape) and (max-height:620px){
@@ -805,7 +811,9 @@
     .settings-box .opt-row:nth-of-type(1){grid-column:1;grid-row:2}
     .settings-box h2:nth-of-type(2){grid-column:2;grid-row:1}
     .settings-box .opt-row:nth-of-type(2){grid-column:2;grid-row:2}
-    #settingsBackBtn{grid-column:1/-1;grid-row:3;justify-self:center;margin-top:14px}
+    .settings-box h2:nth-of-type(3){grid-column:1/-1;grid-row:3}
+    .settings-box .opt-row:nth-of-type(3){grid-column:1/-1;grid-row:4}
+    #settingsBackBtn{grid-column:1/-1;grid-row:5;justify-self:center;margin-top:14px}
     .opt-btn{min-height:50px;font-size:16px}
     /* loja de skins deitada, 5 lutadores lado a lado */
     #shop{padding-top:0}
@@ -1872,7 +1880,7 @@
   .bar{height:21px;border:2px solid rgba(255,255,255,.85);border-radius:3px;background:#2a0a10;
     box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 0 0 2px rgba(0,0,0,.6)}
   .hp{background:linear-gradient(180deg,#fff3c4,var(--gold) 55%,#b97e14)}
-  .hp-ghost{background:#e5484d}
+  .hp-ghost{background:linear-gradient(180deg,#ffffff,#ffe98a 60%,#ffd23e)}
   /* 3 BARRAS DE VIDA: a de cima esvazia primeiro (dourada), depois a
      verde, por ultimo a vermelha; a cor de baixo aparece atras. */
   .hp.layer3{background:linear-gradient(180deg,#fff3c4,var(--gold) 55%,#b97e14)}
@@ -2566,6 +2574,17 @@
     .shop-card h2{font-size:13px;line-height:1.3}
     .skin-btn{font-size:12px;line-height:1.15;padding:3px 2px}
   }
+  /* configuracoes com som + dificuldade + tremida: compactas na
+     tela baixinha/girada pra caber tudo, Voltar incluido */
+  @media(orientation:landscape) and (max-height:620px),
+         (orientation:portrait) and (max-width:900px){
+    #settings .title{font-size:22px;margin:0 0 4px}
+    .settings-box{padding:8px 14px 10px;margin-top:4px;gap:2px 18px}
+    .settings-box h2{font-size:12px;margin:3px 0 4px;line-height:1.25}
+    .settings-box .opt-btn{min-height:40px;font-size:14px;padding:5px 6px}
+    .settings-box .opt-btn small{font-size:11px}
+    #settingsBackBtn{margin-top:8px;min-height:36px;padding:6px 20px;font-size:14px}
+  }
 </style>
 </head>
 <body>
@@ -2614,7 +2633,7 @@
       <button class="home-btn" id="teamBtn">2 VS 2<small>Revezamento em equipe</small></button>
       <button class="home-btn" id="trainingBtn">Modo Treino<small>Pratique golpes e combos</small></button>
       <button class="home-btn" id="shopBtn">Loja<small>Skins e ícones de jogador</small></button>
-      <button class="home-btn" id="settingsBtn">Configurações<small>Som e dificuldade</small></button>
+      <button class="home-btn" id="settingsBtn">Configurações<small>Som, dificuldade e tremida</small></button>
     </div>
     <p class="rotate-hint">Experiência em tela cheia, na horizontal</p>
   </section>
@@ -2670,6 +2689,12 @@
         <button class="opt-btn" data-diff="facil" aria-pressed="false">Fácil<small>Para começar</small></button>
         <button class="opt-btn sel" data-diff="normal" aria-pressed="true">Normal<small>O ritmo de sempre</small></button>
         <button class="opt-btn" data-diff="dificil" aria-pressed="false">Difícil<small>Rápido, defende e usa especial</small></button>
+      </div>
+      <h2>Tremida de tela</h2>
+      <div class="opt-row">
+        <button class="opt-btn sel" data-shake="normal" aria-pressed="true">Normal<small>Impacto completo</small></button>
+        <button class="opt-btn" data-shake="pouco" aria-pressed="false">Pouca<small>Tremida bem menor</small></button>
+        <button class="opt-btn" data-shake="desligado" aria-pressed="false">Desligada<small>Sem tremida nenhuma</small></button>
       </div>
       <button class="back-btn" id="settingsBackBtn">⬅ Voltar</button>
     </div>
@@ -3616,6 +3641,7 @@ var screen = "home";            /* home = menu inicial, select = escolha, settin
 var trainingMode = false;       /* MODO TREINO: boneco parado, sem rounds/K.O. */
 var soundOn = true;             /* configuracoes: som ligado/desligado */
 var difficulty = "normal";      /* configuracoes: facil, normal, dificil */
+var shakeMode = "normal";       /* configuracoes: tremida normal/pouco/desligado (so visual, local) */
 var DIFF = {
   facil:   { think: 1.45, thinkRand: 1.15, react: 1.0, block: .06, special: .05 },
   normal:  { think: .85,  thinkRand: .8,   react: 2.4, block: .14, special: .16 },
@@ -4366,18 +4392,80 @@ function drawFighter(ctx, c, x, y, dir, pose, t, scale, alpha, tint, blockFlash,
 }
 
 /* ================= SONS (simples) ================= */
-var AC = null;
+var AC = null, masterOut = null, noiseBuf = null;
+/* saida unica com compressor: varios sons juntos nao estouram */
+function audioOut(){
+  if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+  if (AC.state === "suspended") AC.resume();
+  if (!masterOut){
+    var comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.ratio.value = 8;
+    comp.connect(AC.destination);
+    masterOut = AC.createGain(); masterOut.gain.value = .9;
+    masterOut.connect(comp);
+  }
+  return masterOut;
+}
 function beep(freq, dur, type, vol){
   if (!soundOn) return;
   try{
-    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === "suspended") AC.resume();
-    var o = AC.createOscillator(), g = AC.createGain();
+    var o = AC ? AC.createOscillator() : null;
+    var out = audioOut(); o = o || AC.createOscillator();
+    var g = AC.createGain();
     o.type = type || "square"; o.frequency.value = freq;
     g.gain.setValueAtTime(vol || .06, AC.currentTime);
     g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + dur);
-    o.connect(g); g.connect(AC.destination);
+    o.connect(g); g.connect(out);
     o.start(); o.stop(AC.currentTime + dur);
+  }catch(e){}
+}
+/* IMPACTO EM CAMADAS (dica de quem faz jogo de luta): baque grave +
+   ruido do golpe + clique agudo, com tom variando um pouquinho a
+   cada acerto pra nao ficar repetitivo. tier: 0 defesa, 1 leve,
+   2 medio, 3 pesado/especial. Volumes baixos + compressor. */
+function impactSound(tier){
+  if (!soundOn) return;
+  try{
+    var out = audioOut(), now = AC.currentTime;
+    var v = .9 + Math.random() * .2;             /* variacao de tom */
+    var cfg = [
+      { f0:1500, f1:950, dur:.07, vol:.045, type:"triangle", nf:2800, ndur:.045, nvol:.03, bp:true },
+      { f0:215,  f1:92,  dur:.09, vol:.10,  type:"sine",     nf:1900, ndur:.05,  nvol:.05 },
+      { f0:165,  f1:66,  dur:.13, vol:.13,  type:"sine",     nf:1250, ndur:.08,  nvol:.07 },
+      { f0:112,  f1:44,  dur:.21, vol:.16,  type:"sine",     nf:820,  ndur:.14,  nvol:.09 }
+    ][tier] || null;
+    if (!cfg) return;
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = cfg.type;
+    o.frequency.setValueAtTime(cfg.f0 * v, now);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30, cfg.f1 * v), now + cfg.dur);
+    g.gain.setValueAtTime(cfg.vol, now);
+    g.gain.exponentialRampToValueAtTime(.0001, now + cfg.dur);
+    o.connect(g); g.connect(out); o.start(now); o.stop(now + cfg.dur);
+    if (!noiseBuf){
+      noiseBuf = AC.createBuffer(1, AC.sampleRate * .25, AC.sampleRate);
+      var data = noiseBuf.getChannelData(0);
+      for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    var src = AC.createBufferSource(); src.buffer = noiseBuf;
+    src.playbackRate.value = v;
+    var flt = AC.createBiquadFilter();
+    flt.type = cfg.bp ? "bandpass" : "lowpass";
+    flt.frequency.value = cfg.nf * v;
+    var ng = AC.createGain();
+    ng.gain.setValueAtTime(cfg.nvol, now);
+    ng.gain.exponentialRampToValueAtTime(.0001, now + cfg.ndur);
+    src.connect(flt); flt.connect(ng); ng.connect(out);
+    src.start(now); src.stop(now + cfg.ndur);
+    if (tier >= 1){                              /* clique agudo do contato */
+      var c = AC.createOscillator(), cg = AC.createGain();
+      c.type = tier >= 3 ? "sawtooth" : "square";
+      c.frequency.value = (tier >= 3 ? 96 : tier === 2 ? 540 : 720) * v;
+      cg.gain.setValueAtTime(tier >= 3 ? .05 : .028, now);
+      cg.gain.exponentialRampToValueAtTime(.0001, now + (tier >= 3 ? .16 : .035));
+      c.connect(cg); cg.connect(out);
+      c.start(now); c.stop(now + (tier >= 3 ? .16 : .035));
+    }
   }catch(e){}
 }
 
@@ -4403,7 +4491,7 @@ var mapDestroyed = false;   /* mapa em ruinas ate o fim do round (menos o Domini
 var roxoBoom = null;        /* explosao gigante em andamento: {t, dur, x, y} */
 var introToken = 0, lastComboCount = 0, lastComboSide = "";
 var entrance = null, introPhase = null, introTimeout = null;  /* animacao de entrada antes da luta */            // ESPECIAL aceso, esperando a direção
-var shake = 0, hitstop = 0, fightState = "menu", timer = 99, timerAcc = 0;
+var shake = 0, hitstop = 0, koSlow = 0, fightState = "menu", timer = 99, timerAcc = 0;
 var roundNum = 1, winsP = 0, winsC = 0;   /* pontinhos: 2 acesos = ganhou a partida */
 var specialFx = null;                // {kind, t, dur, attacker}
 var domainClash = null;              /* BATALHA DE DOMINIOS: {pos 0..1 = parte do jogador, t, lastPunch} */
@@ -5770,7 +5858,7 @@ function beginRound(){
   }
   projectiles = []; particles = []; floaters = []; summons = []; bolts = [];
   ghosts = []; moveFx = [];
-  shake = 0; hitstop = 0; timer = 99; timerAcc = 0; specialFx = null; domainClash = null; aiThink = 1.2;
+  shake = 0; hitstop = 0; koSlow = 0; timer = 99; timerAcc = 0; specialFx = null; domainClash = null; aiThink = 1.2;
   var token = introToken;
   $("matchEnd").classList.remove("show");
   setSpecialArmed(false);
@@ -5910,7 +5998,7 @@ function startFight(){
   [P, C, A, B].forEach(function(f){ if (f) loadFighterSprites(f.c.id); });
   projectiles = []; particles = []; floaters = []; summons = []; bolts = [];
   ghosts = []; moveFx = [];
-  shake = 0; hitstop = 0; timer = 99; timerAcc = 0; specialFx = null; domainClash = null; aiThink = 1.2;
+  shake = 0; hitstop = 0; koSlow = 0; timer = 99; timerAcc = 0; specialFx = null; domainClash = null; aiThink = 1.2;
   var token = ++introToken;
   var mirror = P.c.id === C.c.id;
   $("game").classList.toggle("team2v2", teamMode);
@@ -6355,6 +6443,25 @@ function setSound(on){
 }
 $("soundOnBtn").addEventListener("click", function(){ setSound(true); });
 $("soundOffBtn").addEventListener("click", function(){ setSound(false); });
+function setShakeMode(m){
+  shakeMode = m;
+  var btns = document.querySelectorAll("[data-shake]");
+  for (var i = 0; i < btns.length; i++){
+    var on = btns[i].getAttribute("data-shake") === m;
+    btns[i].classList.toggle("sel", on);
+    btns[i].setAttribute("aria-pressed", on);
+  }
+  if (m === "desligado") shake = 0;
+  beep(m === "normal" ? 660 : m === "pouco" ? 520 : 392, .14, "square", .06);
+}
+(function(){
+  var btns = document.querySelectorAll("[data-shake]");
+  for (var i = 0; i < btns.length; i++){
+    (function(btn){
+      btn.addEventListener("click", function(){ setShakeMode(btn.getAttribute("data-shake")); });
+    })(btns[i]);
+  }
+})();
 function setDifficulty(d){
   difficulty = d;
   var btns = document.querySelectorAll("[data-diff]");
@@ -6695,8 +6802,8 @@ function dealDamage(att, def, dmg, label, gainMult, poison, unavoidable, atkKey,
     floater(def.x, def.y - 405, "DEFENDEU! -" + chip, "#7ee7ff");
     if (poison) floater(def.x, def.y - 462, "O escudo segurou o veneno!", "#39ff6a", 26);
     if (label) floater(att.x, att.y - 425, label, "#ffffff");
-    beep(1560, .1, "square", .06);
-    setTimeout(function(){ beep(2090, .12, "triangle", .05); }, 50);
+    impactSound(0);                              /* clang metalico da defesa */
+    if (def.hp <= 0) hitstop = Math.max(hitstop, .16);   /* K.O. congela mais */
     updateHud();
     if (def.hp <= 0) handleKill(att, def);
     return true;
@@ -6740,20 +6847,26 @@ function dealDamage(att, def, dmg, label, gainMult, poison, unavoidable, atkKey,
   /* HIT-STOP: congeladinha de poucos frames no impacto (maior em
      golpe forte) + tremidinha de tela proporcional ao dano */
   shake = Math.max(shake, Math.min(13, 3.5 + dmg * .42));
-  hitstop = Math.max(hitstop, dmg >= 20 ? .115 : dmg >= 12 ? .075 : .048);
+  /* leve ~40ms, medio ~70ms, pesado/especial/dominio ~110ms */
+  hitstop = Math.max(hitstop,
+    (dmg >= 20 || def.hurtPow >= 1.25) ? .11 : dmg >= 12 ? .07 : .04);
+  if (def.hp <= 0) hitstop = Math.max(hitstop, .16);   /* K.O.: congelada maior */
   var hitX = def.x - att.dir * 52, hitY = def.y - def.air - 195;
   burst(def.x, def.y - def.air - 130, att.c.aura, dmg >= 20 ? 40 : 18, 320);
   burst(hitX, hitY, "#ffffff", 8, 220);
   sparks(hitX, hitY, att.dir, dmg >= 20 ? 22 : 13, dmg >= 20 ? 640 : 480,
     ["#ffffff", "#ffd23e", att.c.aura]);
   impactRing(hitX, hitY, dmg >= 20 ? "#ffd23e" : "#ffffff", dmg >= 20);
+  if (dmg >= 20 && def.air <= 0)   /* anel de impacto abrindo no chao */
+    particles.push({x:def.x, y:GROUND_Y + 4, vx:0, vy:0, life:.34, t:0, grav:0,
+      shape:"groundRing", color:"#ffd23e", r:26, vr:540});
   /* NÚMERO DE DANO flutuando: maior e mais vermelho quanto mais forte */
   floater(def.x + (Math.random() - .5) * 36, def.y - def.air - 408,
     "-" + dmg,
     dmg >= 20 ? "#ff4d2e" : dmg >= 12 ? "#ffb03e" : "#ffd23e",
     Math.min(54, 32 + dmg), 1.0, 88);
   if (label) floater(att.x, att.y - 425, label, "#ffffff");
-  beep(dmg >= 20 ? 130 : 200 + Math.random()*80, .14, "sawtooth", .08);
+  impactSound((dmg >= 20 || def.hurtPow >= 1.25) ? 3 : dmg >= 12 ? 2 : 1);
   updateHud();
   if (def.hp <= 0) handleKill(att, def);
   return true;
@@ -6805,6 +6918,8 @@ function endTeamMatch(winnerTeam, how){
   shake = Math.max(shake, 16);
   var token = introToken;
   var title = winnerTeam === 0 ? "SEU TIME GANHOU! ●●" : "TIME INIMIGO GANHOU ●●";
+  var showTeamBanner = function(){
+  if (token !== introToken || fightState !== "roundEnd") return;
   showBanner(how === "TEMPO!" ? "TEMPO!" : "K.O.!", title, 1700, function(){
     if (token !== introToken) return;
     fightState = "over";
@@ -6823,6 +6938,11 @@ function endTeamMatch(winnerTeam, how){
   }, how === "TEMPO!" ? "ko tempo" : "ko");
   beep(392, .2, "square", .07);
   setTimeout(function(){ beep(587, .3, "square", .07); }, 180);
+  };
+  if (how === "K.O.!"){
+    koSlow = .5; hitstop = Math.max(hitstop, .16);
+    setTimeout(showTeamBanner, 480);
+  } else showTeamBanner();
   updateHud();
 }
 
@@ -9794,6 +9914,8 @@ function endRound(winner, loser, how){
   shake = Math.max(shake, 15);
   var token = introToken;
   var matchWinner = winsP >= 2 ? P : (winsC >= 2 ? C : null);
+  var showKoBanner = function(){
+  if (token !== introToken || fightState !== "roundEnd") return;
   showBanner(how, fighterLabel(winner) + " acendeu um pontinho! " +
     dotsText(winsP) + " × " + dotsText(winsC), 1600, function(){
     if (token !== introToken) return;
@@ -9816,6 +9938,11 @@ function endRound(winner, loser, how){
   }, how.length > 4 ? "ko tempo" : "ko");
   beep(392, .2, "square", .07);
   setTimeout(function(){ beep(587, .3, "square", .07); }, 180);
+  };
+  if (how === "K.O.!"){          /* camera lenta rapidinha antes do banner */
+    koSlow = .5; hitstop = Math.max(hitstop, .16);
+    setTimeout(showKoBanner, 480);
+  } else showKoBanner();
   updateHud();
 }
 /* tempo acabou com a vida igualzinha: ninguem acende pontinho e o round repete */
@@ -9988,12 +10115,21 @@ function updateHud(){
       comboEl._side = side;
     }
     setTxt($("comboNum"), comboF.combo);
+    /* combo maior = numero maior e cor mais quente (5+ laranja, 9+ roxo/rosa) */
+    var cNum = $("comboNum");
+    var cTier = comboF.combo >= 9 ? "combo-num max" : comboF.combo >= 5 ? "combo-num hot" : "combo-num";
+    if (cNum._tier !== cTier){ cNum._tier = cTier; cNum.className = cTier; }
+    var cSize = (9 * Math.min(1.5, 1 + (comboF.combo - 2) * .07)).toFixed(2) + "cqw";
+    if (cNum._size !== cSize){ cNum._size = cSize; cNum.style.fontSize = cSize; }
     if (lastComboCount !== comboF.combo || lastComboSide !== side){
       lastComboCount = comboF.combo; lastComboSide = side;
       comboEl.classList.remove("pop"); void comboEl.offsetWidth; comboEl.classList.add("pop");
     }
   } else {
     comboEl._side = null;
+    var cNumOff = $("comboNum");
+    if (cNumOff._tier !== "combo-num"){ cNumOff._tier = "combo-num"; cNumOff.className = "combo-num"; }
+    if (cNumOff._size){ cNumOff._size = null; cNumOff.style.fontSize = ""; }
     setCls(comboEl, "left");
     lastComboCount = 0; lastComboSide = "";
   }
@@ -13223,7 +13359,20 @@ function updateFighter(f, dt){
   if (f.air > 0 || f.vy > 0){
     f.air += f.vy * dt;
     f.vy -= 1650 * dt;
-    if (f.air <= 0){ f.air = 0; f.vy = 0; burst(f.x, GROUND_Y - 2, "#cdb8ea", 8, 120);
+    if (f.air <= 0){
+      var landVy = -f.vy; f.air = 0; f.vy = 0;
+      /* poeira do pouso espalhando pros lados (mais se caiu de alto) */
+      var dustN = landVy > 700 ? 9 : 6;
+      for (var ldi = 0; ldi < dustN; ldi++){
+        var ldir = ldi % 2 ? 1 : -1;
+        particles.push({ x: f.x + ldir * (18 + Math.random() * 42), y: GROUND_Y - 3 - Math.random() * 8,
+          vx: ldir * (70 + Math.random() * 130), vy: -18 - Math.random() * 42,
+          life: .42 + Math.random() * .3, t: 0, grav: -.12, shape: "dust",
+          color: "#cdb8ea", r: 8 + Math.random() * 10 });
+      }
+      if (landVy > 760)
+        particles.push({x:f.x, y:GROUND_Y + 4, vx:0, vy:0, life:.3, t:0, grav:0,
+          shape:"groundRing", color:"#cdb8ea", r:22, vr:430});
       if (f.pose === "jump") f.pose = "idle"; }
   }
   if (f.stun > 0){ f.vx = 0; }
@@ -13261,8 +13410,14 @@ function updateFighter(f, dt){
     f.walkP = (f.walkP || 0) + Math.abs(walkDx) / 145 * Math.PI * 2;   /* ritmo natural de andar */
     f.walkDir = (walkDx > 0 ? 1 : -1) * f.dir;   /* +1 andando pra frente, -1 pra tras */
     f.walkAmt = Math.min(1, (f.walkAmt || 0) + dt * 9);
-    if (Math.floor((f.walkP - Math.PI / 2) / Math.PI) !== prevStep && f.walkAmt > .35)   /* poeira quando o pe POUSA */
-      burst(f.x - Math.sign(walkDx) * 30, GROUND_Y - 3, "#cdb8ea", 3, 70);  /* poeira do passo */
+    if (Math.floor((f.walkP - Math.PI / 2) / Math.PI) !== prevStep && f.walkAmt > .35){  /* poeira quando o pe POUSA */
+      for (var wdi = 0; wdi < 2; wdi++)
+        particles.push({ x: f.x - Math.sign(walkDx) * (24 + Math.random() * 18),
+          y: GROUND_Y - 3 - Math.random() * 6,
+          vx: -Math.sign(walkDx) * (36 + Math.random() * 60), vy: -14 - Math.random() * 30,
+          life: .36 + Math.random() * .24, t: 0, grav: -.12, shape: "dust",
+          color: "#cdb8ea", r: 6 + Math.random() * 7 });
+    }
   } else {
     f.walkAmt = Math.max(0, (f.walkAmt || 0) - dt * 7);   /* para suave, sem travar seco */
   }
@@ -13279,15 +13434,24 @@ function loop(ts){
      abertura do menu); startFight liga ele de novo. */
   if (fightState === "menu" || !P){ rafId = null; return; }
   rafId = requestAnimationFrame(loop);
-  var dt = Math.min(.05, (ts - lastTs) / 1000);
+  var rawDt = Math.min(.05, (ts - lastTs) / 1000);
   lastTs = ts;
+  var dt = rawDt;
+  if (koSlow > 0){ koSlow -= rawDt; dt = rawDt * .22; }  /* camera lenta rapidinha do K.O. */
   var t = ts / 1000;
   if (roxoBoom){
     roxoBoom.t += dt;
     if (roxoBoom.t >= roxoBoom.dur) roxoBoom = null;
   }
 
-  if (hitstop > 0){ hitstop -= dt; }
+  if (hitstop > 0){
+    hitstop -= rawDt;
+    /* congelou atacante e vitima, mas o comando guardado nao vence
+       durante a congelada: a janela do buffer anda junto */
+    [P, C].forEach(function(f){
+      if (f && f.bufferedMove) f.bufferedUntil += rawDt * 1000;
+    });
+  }
   else {
     if (fightState === "fight" && trainingMode){
       /* MODO TREINO: vida e energia sempre recarregando, sem K.O. */
@@ -13897,7 +14061,7 @@ function loop(ts){
       var pa = particles[j]; pa.t += dt;
       pa.x += pa.vx * dt; pa.y += pa.vy * dt;
       pa.vy += 520 * (pa.grav == null ? 1 : pa.grav) * dt;
-      if (pa.shape === "ring") pa.r += (pa.vr || 300) * dt;
+      if (pa.shape === "ring" || pa.shape === "groundRing") pa.r += (pa.vr || 300) * dt;
       if (pa.t > pa.life) particles.splice(j, 1);
     }
     for (var k = floaters.length - 1; k >= 0; k--){
@@ -13917,8 +14081,11 @@ function loop(ts){
   ctx.setTransform(.8, 0, 0, .8, 0, 0);
   ctx.save();
   if (shake > 0){
-    ctx.translate((Math.random()-.5) * shake, (Math.random()-.5) * shake);
-    shake = Math.max(0, shake - dt * 60);
+    var shakeScale = shakeMode === "desligado" ? 0 : shakeMode === "pouco" ? .4 : 1;
+    var shakeAmp = Math.min(shake, 19) * shakeScale;   /* teto da tremida */
+    if (shakeAmp > 0)
+      ctx.translate((Math.random()-.5) * shakeAmp, (Math.random()-.5) * shakeAmp);
+    shake = Math.max(0, shake - rawDt * (34 + shake * 3.4));  /* decaimento suave */
   }
   ctx.imageSmoothingEnabled = false;
   drawStage(t);
@@ -14522,6 +14689,10 @@ function loop(ts){
     } else if (pa.shape === "ring"){   /* anel de impacto abrindo */
       ctx.strokeStyle = pa.color; ctx.lineWidth = 5 * (1 - pa.t / pa.life) + 1;
       ctx.beginPath(); ctx.arc(pa.x, pa.y, pa.r, 0, Math.PI * 2); ctx.stroke();
+    } else if (pa.shape === "groundRing"){   /* anel achatado abrindo no chao */
+      ctx.strokeStyle = pa.color; ctx.lineWidth = 6 * (1 - pa.t / pa.life) + 1;
+      ctx.beginPath();
+      ctx.ellipse(pa.x, pa.y, pa.r, pa.r * .22, 0, 0, Math.PI * 2); ctx.stroke();
     } else if (pa.shape === "dust"){   /* poeira do deslize: nuvenzinha crescendo */
       ctx.globalAlpha *= .4;
       ctx.beginPath();
@@ -14746,7 +14917,9 @@ function attractFrame(ts){
   if (ghosts.length > 6) ghosts.splice(0, ghosts.length - 6);
   for (var j = particles.length - 1; j >= 0; j--){
     var pa = particles[j]; pa.t += dt;
-    pa.x += pa.vx * dt; pa.y += pa.vy * dt; pa.vy += 520 * dt;
+    pa.x += pa.vx * dt; pa.y += pa.vy * dt;
+    pa.vy += 520 * (pa.grav == null ? 1 : pa.grav) * dt;
+    if (pa.shape === "ring" || pa.shape === "groundRing") pa.r += (pa.vr || 300) * dt;
     if (pa.t > pa.life) particles.splice(j, 1);
   }
   for (var k = floaters.length - 1; k >= 0; k--){
@@ -16065,6 +16238,7 @@ document.addEventListener("click", function(e){
       equippedIcon: equippedIcon,
       secretSkinRevealed: !!secretSkinRevealed,
       soundOn: !!soundOn,
+      shakeMode: (typeof shakeMode !== "undefined" ? shakeMode : "normal"),
       difficulty: difficulty,
       wins: totalWins,
       matches: totalMatches,
@@ -16113,6 +16287,15 @@ document.addEventListener("click", function(e){
         var on = document.getElementById("soundOnBtn"), off = document.getElementById("soundOffBtn");
         if (on){ on.classList.toggle("sel", soundOn); on.setAttribute("aria-pressed", soundOn); }
         if (off){ off.classList.toggle("sel", !soundOn); off.setAttribute("aria-pressed", !soundOn); }
+      }
+      if (["normal","pouco","desligado"].indexOf(d.shakeMode) >= 0){
+        shakeMode = d.shakeMode;
+        var shakeBtns = document.querySelectorAll("[data-shake]");
+        for (var si = 0; si < shakeBtns.length; si++){
+          var sOn = shakeBtns[si].getAttribute("data-shake") === shakeMode;
+          shakeBtns[si].classList.toggle("sel", sOn);
+          shakeBtns[si].setAttribute("aria-pressed", sOn);
+        }
       }
       if (["facil","normal","dificil"].indexOf(d.difficulty) >= 0){
         difficulty = d.difficulty;
