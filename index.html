@@ -2488,44 +2488,67 @@
     .home-btn::after{right:9px}
   }
 
-  /* ===== ÍCONE DO JOGADOR BEM VISÍVEL NO MENU =====
-     Selo bem maior, moldura dourada brilhando em volta do ícone
-     equipado e o nome do ícone grande e legível logo abaixo do
-     nome do jogador. No celular deitado ele cresce sem cortar
-     nada: os botões do menu só encolhem um pouquinho (flex). */
-  .player-badge{gap:14px;padding:8px 20px 8px 8px;border:2px solid rgba(255,210,62,.75);
-    border-left:5px solid var(--gold);border-radius:10px;
-    background:linear-gradient(105deg,rgba(46,32,4,.92),rgba(9,11,18,.94));
-    box-shadow:0 0 0 1px rgba(255,243,176,.35),0 0 26px rgba(255,190,40,.35),0 12px 28px rgba(0,0,0,.55)}
-  .player-avatar{width:78px;height:78px;border:4px solid #ffd23e;border-radius:10px;
-    font-size:38px;background:radial-gradient(circle at 50% 38%,#3a2a08,#141927 78%);
-    box-shadow:0 0 0 2px #fff3b0,0 0 0 5px rgba(255,170,0,.55),
-      0 0 30px 6px rgba(255,190,40,.75),inset 0 0 18px rgba(255,210,62,.35);
-    animation:playerIconGlow 1.6s ease-in-out infinite alternate}
-  .player-avatar img{width:100%;height:100%;object-fit:cover}
+  /* ===== ÍCONE DO JOGADOR AINDA MAIOR E CHAMATIVO NO MENU =====
+     Selo gigante, moldura dourada com brilho forte pulsando em
+     volta do ícone equipado, estrela no canto e o nome do ícone
+     bem grande logo abaixo do nome do jogador. O tamanho segue
+     a altura da tela (dvh / --fitH) e os botões do menu são
+     flexíveis, então o ícone cresce sem cortar nenhum botão. */
+  .player-badge{gap:16px;padding:10px 26px 10px 10px;border:2px solid rgba(255,210,62,.9);
+    border-left:6px solid var(--gold);border-radius:12px;
+    background:linear-gradient(105deg,rgba(58,40,4,.95),rgba(9,11,18,.95));
+    box-shadow:0 0 0 1px rgba(255,243,176,.5),0 0 44px rgba(255,190,40,.55),
+      0 0 90px rgba(255,140,0,.28),0 14px 32px rgba(0,0,0,.6)}
+  .player-avatar{position:relative;overflow:visible;
+    width:min(124px,16dvh);height:min(124px,16dvh);
+    border:5px solid #ffd23e;border-radius:14px;
+    font-size:56px;background:radial-gradient(circle at 50% 38%,#4a3408,#141927 78%);
+    box-shadow:0 0 0 3px #fff3b0,0 0 0 8px rgba(255,170,0,.7),
+      0 0 48px 14px rgba(255,190,40,.9),0 0 100px 30px rgba(255,140,0,.45),
+      inset 0 0 24px rgba(255,210,62,.45);
+    animation:playerIconGlow 1.3s ease-in-out infinite alternate}
+  .player-avatar img{width:100%;height:100%;object-fit:cover;border-radius:9px}
+  /* estrela dourada no canto do ícone equipado */
+  .player-badge.has-icon .player-avatar::after{content:"★";position:absolute;
+    top:-16px;right:-16px;width:38px;height:38px;display:flex;align-items:center;
+    justify-content:center;border-radius:50%;border:3px solid #fff3b0;
+    background:radial-gradient(circle at 40% 35%,#ffe98a,#ff8a00 75%);
+    color:#5a2d00;font-size:22px;line-height:1;text-shadow:0 1px 0 #fff3b0;
+    box-shadow:0 0 22px 6px rgba(255,190,40,.9),0 4px 10px rgba(0,0,0,.55);z-index:2}
   @keyframes playerIconGlow{
-    from{filter:brightness(1)}
-    to{filter:brightness(1.22)}}
-  .player-meta b{font-size:21px;letter-spacing:.2em}
-  .player-meta small{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:999px;
-    border:1.5px solid rgba(255,210,62,.85);background:rgba(255,190,40,.16);
-    font-family:"Barlow Condensed",sans-serif;font-size:17px;font-weight:700;
-    letter-spacing:.1em;text-transform:uppercase;color:#ffe98a;white-space:nowrap;
-    text-shadow:0 1px 3px #000}
-  /* sem ícone equipado: o selo continua grande, mas sem o brilho forte */
+    from{filter:brightness(1);transform:scale(1)}
+    to{filter:brightness(1.32);transform:scale(1.04)}}
+  .player-meta b{font-size:25px;letter-spacing:.2em}
+  .player-meta small{display:inline-block;margin-top:6px;padding:4px 13px;border-radius:999px;
+    border:2px solid rgba(255,210,62,.95);background:rgba(255,190,40,.22);
+    font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;
+    letter-spacing:.1em;text-transform:uppercase;color:#fff0b0;white-space:nowrap;
+    text-shadow:0 1px 3px #000;box-shadow:0 0 18px rgba(255,190,40,.5)}
+  /* sem ícone equipado: o selo continua gigante, mas sem o brilho forte */
   .player-badge:not(.has-icon) .player-avatar{animation:none;
-    box-shadow:0 0 0 2px rgba(255,243,176,.5),0 0 16px rgba(255,190,40,.4)}
+    box-shadow:0 0 0 3px rgba(255,243,176,.55),0 0 26px rgba(255,190,40,.5)}
   .player-badge:not(.has-icon) .player-meta small{border-color:rgba(255,255,255,.28);
-    background:rgba(255,255,255,.07);color:#dfe4f0}
+    background:rgba(255,255,255,.07);color:#dfe4f0;box-shadow:none}
   @media(orientation:landscape) and (max-height:620px),
          (orientation:portrait) and (max-width:900px){
-    .player-row{gap:8px;margin-top:6px}
-    .player-badge{gap:10px;padding:4px 14px 4px 5px;border-width:2px;border-left-width:4px}
-    .player-avatar{width:54px;height:54px;border-width:3px;border-radius:8px;font-size:26px;
-      box-shadow:0 0 0 2px #fff3b0,0 0 0 4px rgba(255,170,0,.55),
-        0 0 22px 4px rgba(255,190,40,.75),inset 0 0 14px rgba(255,210,62,.35)}
-    .player-meta b{font-size:15px}
-    .player-meta small{margin-top:3px;padding:2px 8px;font-size:13.5px}
+    /* título um tiquinho menor pra sobrar altura pro ícone gigante
+       e pros botões continuarem inteiros na tela */
+    .home-title{font-size:min(clamp(28px,5.8cqw,52px),calc(var(--fitH) * .115))}
+    .player-row{gap:8px;row-gap:4px;margin-top:5px}
+    .player-badge{gap:12px;padding:5px 16px 5px 6px;border-width:2px;border-left-width:5px}
+    .player-avatar{width:clamp(64px,calc(var(--fitH) * .2),86px);
+      height:clamp(64px,calc(var(--fitH) * .2),86px);
+      border-width:4px;border-radius:11px;font-size:36px;
+      box-shadow:0 0 0 2px #fff3b0,0 0 0 6px rgba(255,170,0,.7),
+        0 0 36px 10px rgba(255,190,40,.9),0 0 70px 20px rgba(255,140,0,.45),
+        inset 0 0 18px rgba(255,210,62,.45)}
+    .player-avatar img{border-radius:7px}
+    .player-badge.has-icon .player-avatar::after{top:-12px;right:-12px;
+      width:30px;height:30px;border-width:2px;font-size:17px}
+    .player-meta b{font-size:18px}
+    .player-meta small{margin-top:4px;padding:3px 10px;font-size:15.5px}
+    #accountBtn,#guestBtn{padding:4px 8px;font-size:12px}
+    .home-btns{margin-top:7px}
   }
   @media(prefers-reduced-motion:reduce){.player-avatar{animation:none}}
 </style>
