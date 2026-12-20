@@ -4155,19 +4155,8 @@ var ASSIST_CD = 12;                  /* segundos entre uma ajuda e outra */
 var projectiles = [], particles = [], floaters = [], summons = [], bolts = [];
 var ghosts = [], moveFx = [];   /* fantasmas da FUGA e gesto dos CORTES */
 var specialArmed = false;
-var gojoChargeTimer = null;   /* carga do Azul Maximo do Gojo (jogador) */
-function clearGojoCharge(f){
-  /* sem lutador = limpa os dois; com lutador = so a carga dele */
-  if (f){
-    if (f.gojoTimer) clearTimeout(f.gojoTimer);
-    f.gojoTimer = null;
-    if (f === P){ if (gojoChargeTimer) clearTimeout(gojoChargeTimer); gojoChargeTimer = null; }
-    return;
-  }
-  if (gojoChargeTimer) clearTimeout(gojoChargeTimer);
-  gojoChargeTimer = null;
-  [P, C].forEach(function(o){ if (o && o.gojoTimer){ clearTimeout(o.gojoTimer); o.gojoTimer = null; } });
-}
+var mapDestroyed = false;   /* mapa em ruinas ate o fim do round (menos o Dominio do Sukuna) */
+var roxoBoom = null;        /* explosao gigante em andamento: {t, dur, x, y} */
 var introToken = 0, lastComboCount = 0, lastComboSide = "";
 var entrance = null, introPhase = null, introTimeout = null;  /* animacao de entrada antes da luta */            // ESPECIAL aceso, esperando a direção
 var shake = 0, hitstop = 0, fightState = "menu", timer = 99, timerAcc = 0;
@@ -4198,7 +4187,7 @@ function makeFighter(charId, x, dir, isPlayer){
     introSkin: false,                            /* Gojo na entrada: sem venda, olhos azuis */
     team: isPlayer ? 0 : 1, dead: false,         /* 2 VS 2: time 0 = seu, time 1 = oponentes */
     think: .6 + Math.random() * .7, tintAlt: false, homeX: x, role: "",
-    armed: false, gojoTimer: null,               /* ★ ESPECIAL e carga do Azul Maximo: um pra cada jogador! */
+    armed: false, roxoAt: 0,                     /* ★ ESPECIAL e hora do ultimo Vazio Roxo: um pra cada jogador! */
     pendingMove: null, pendingTimer: null, pendingAt: 0,   /* dois toques rapidos, por jogador */
     bufferedMove: null, bufferedUntil: 0,        /* comando guardado, por jogador */
     skillCd: { fwd:0, back:0, up:0, down:0, special:0 },  /* TEMPO DE ESPERA de cada habilidade */
@@ -5447,7 +5436,7 @@ function updateAssist(dt){
 }
 function startRelay(def, reserve){
   fightState = "relay";
-  clearPendingTap(); clearGojoCharge();
+  clearPendingTap();
   setSpecialArmed(false);
   allFighters().forEach(function(f){ setBlocking(f, false); });
   projectiles = []; summons = []; moveFx = []; specialFx = null; domainClash = null;
@@ -5467,10 +5456,88 @@ function startRelay(def, reserve){
       " caiu — agora você controla " + fighterLabel(reserve) + "!";
   updateHud();
 }
+/* Os DOIS da arena caíram juntos (explosao do Vazio Roxo
+   Maximo): os dois parceiros entram ao mesmo tempo. */
+function startDoubleRelay(){
+  fightState = "relay";
+  clearPendingTap();
+  setSpecialArmed(false);
+  allFighters().forEach(function(f){ setBlocking(f, false); });
+  projectiles = []; summons = []; moveFx = []; specialFx = null; domainClash = null;
+  assist = null;
+  relay = { double: true, def: P, reserve: A, def2: C, reserve2: B,
+    t: 0, swapped: false, token: introToken };
+  showBanner("K.O. DUPLO!", "Os dois caíram! Os parceiros entram pra continuar! ● ●",
+    1050, null, "ko");
+  $("msg").textContent = "● ● Bolinha acesa pros dois times! " +
+    fighterLabel(A) + " e " + fighterLabel(B) + " entram — agora você controla " +
+    fighterLabel(A) + "!";
+  updateHud();
+}
+function updateDoubleRelay(dt){
+  var pairs = [[relay.def, relay.reserve], [relay.def2, relay.reserve2]];
+  if (!relay.swapped && relay.t >= 1.05){
+    relay.swapped = true;
+    pairs.forEach(function(pair, i){
+      var def = pair[0], res = pair[1];
+      burst(def.x, def.y - 160, "#ffffff", 22, 300);
+      burst(def.x, def.y - 160, def.c.aura, 16, 240);
+      var oldRole = res.role; res.role = def.role; def.role = oldRole;
+      var dir = res.team === 0 ? 1 : -1;
+      res.dir = dir; res.y = GROUND_Y; res.air = 0; res.vx = 0; res.vy = 0;
+      res.pose = "jump"; res.poseT = 0; res.stun = 0; res.cooldown = 0;
+      res.crouchT = 0; res.blocking = false; res.blockT = 0;
+      res.poison = 0; res.combo = 0; res.invuln = 1.6;
+      res.x = dir > 0 ? -110 : W + 110;
+      res._relayFromX = res.x;
+      res._relayTargetX = dir > 0 ? 250 : 710;
+    });
+    A = relay.def; P = relay.reserve; P.isPlayer = true; A.isPlayer = false;
+    B = relay.def2; C = relay.reserve2; C.isPlayer = false; B.isPlayer = false;
+    fighters = [P, C];
+    refreshTeamHudNames();
+    setSpecialArmed(false);
+    showBanner("OS PARCEIROS ENTRAM!", "Agora você controla " + fighterLabel(P) + "!",
+      950, null, "win");
+    beep(659, .16, "square", .07);
+    setTimeout(function(){ beep(880, .2, "square", .07); }, 140);
+    updateHud();
+  }
+  if (relay.swapped){
+    var p = Math.min(1, (relay.t - 1.05) / 1.0);
+    var e = 1 - Math.pow(1 - p, 3);
+    [P, C].forEach(function(res){
+      res.x = res._relayFromX + (res._relayTargetX - res._relayFromX) * e;
+      res.air = Math.sin(p * Math.PI) * 165;
+      res.vy = 0;
+      res.pose = p >= 1 ? "idle" : "jump";
+      if (Math.random() < dt * 26) burst(res.x, res.y - res.air - 40, res.c.aura, 2, 90);
+    });
+    if (p >= 1){
+      [P, C].forEach(function(res){
+        res.x = res._relayTargetX; res.air = 0;
+        res.pose = "idle"; res.poseT = 0;
+        res.invuln = Math.max(res.invuln, .6);
+      });
+      relay = null;
+      fightState = "fight";
+      var token = introToken;
+      showBanner("FIGHT!", "", 550, function(){
+        if (token === introToken) hideBanner();
+      }, "fight");
+      beep(880, .3, "square", .09);
+      shake = Math.max(shake, 5);
+      $("msg").textContent = "⭐ Agora você é " + fighterLabel(P) +
+        "! Derruba o " + fighterLabel(C) + " pra acender a segunda bolinha ●●!";
+      updateHud();
+    }
+  }
+}
 function updateRelay(dt){
   if (!relay) return;
   if (relay.token !== introToken){ relay = null; return; }
   relay.t += dt;
+  if (relay.double){ updateDoubleRelay(dt); return; }
   var def = relay.def, res = relay.reserve;
   if (!relay.swapped && relay.t >= 1.05){
     relay.swapped = true;
@@ -5529,7 +5596,8 @@ function updateRelay(dt){
 }
 /* comeca um round: vida e energia resetam, cada um volta pro seu canto */
 function beginRound(){
-  clearPendingTap(); clearGojoCharge(); resetAnalog(true);
+  clearPendingTap(); resetAnalog(true);
+  mapDestroyed = false; roxoBoom = null;   /* round novo: mapa novinho de novo */
   entrance = null; introPhase = null;
   $("skipHint").classList.remove("show");
   relay = null; assist = null; assistCdP = 0; assistCdC = 0;
@@ -5657,7 +5725,8 @@ function beginRound(){
 
 /* partida nova: pontinhos apagados, volta pro ROUND 1 */
 function startFight(){
-  clearPendingTap(); clearGojoCharge(); resetAnalog(true);
+  clearPendingTap(); resetAnalog(true);
+  mapDestroyed = false; roxoBoom = null;
   victoryScene = null;
   if (victoryTimer) clearTimeout(victoryTimer);
   victoryTimer = null;
@@ -5750,7 +5819,8 @@ function startFight(){
   window.scrollTo(0, 0);
 }
 function goHome(){
-  clearPendingTap(); clearGojoCharge(); resetAnalog(true);
+  clearPendingTap(); resetAnalog(true);
+  mapDestroyed = false; roxoBoom = null;
   victoryScene = null;
   if (victoryTimer) clearTimeout(victoryTimer);
   victoryTimer = null;
@@ -5779,7 +5849,8 @@ function goHome(){
   window.scrollTo(0, 0);
 }
 function goToMenu(){
-  clearPendingTap(); clearGojoCharge();
+  clearPendingTap();
+  mapDestroyed = false; roxoBoom = null;
   victoryScene = null;
   if (victoryTimer) clearTimeout(victoryTimer);
   victoryTimer = null;
@@ -6256,7 +6327,6 @@ function setBlocking(f, on){
   if (on){
     if (fightState !== "fight" || f.hp <= 0 || f.stun > 0 || f.air > 0) return;
     if (!f.blocking){
-      if (f.isPlayer) clearGojoCharge(f);
       f.blocking = true; f.pose = "block"; f.poseT = 0; f.vx = 0; f.crouchT = 0;
       beep(1180, .12, "triangle", .05);
       setTimeout(function(){ beep(1560, .1, "triangle", .04); }, 70);
@@ -6270,7 +6340,7 @@ function setBlocking(f, on){
   if (multiMode && mpBtns){
     var mpIdx = f === P ? 0 : f === C ? 1 : -1;
     if (mpIdx >= 0 && mpBtns[mpIdx] && mpBtns[mpIdx].defense)
-      mpBtns[mpIdx].defense.classList.toggle("held", !!f.blocking);
+      mpBtns[mpIdx].defense.btn.classList.toggle("held", !!f.blocking);
   }
 }
 
@@ -6278,7 +6348,7 @@ function setBlocking(f, on){
    A barra AMARELA enche lutando (batendo e apanhando). Cheia,
    aperta ⚡ TRANSFORMAR: fica mais forte por um tempo, enquanto
    a barra vai esvaziando. Transformado: TODO ataque da 20 de
-   dano, o Vazio Roxo da 50 e o Vazio Roxo Maximo e HIT KILL!
+   dano e o Vazio Roxo da 50!
    O Gojo transformado tira a venda e fica de olhos azuis.
    O Sukuna de quatro bracos (sem a skin Meguna) ganha a capa
    grande de rei das maldicoes enquanto durar a transformacao. */
@@ -6437,12 +6507,10 @@ function dealDamage(att, def, dmg, label, gainMult, poison, unavoidable, atkKey,
       "! Usar o mesmo ataque de novo só dá 1 de dano: troca de golpe!";
   }
   /* dano da forma transformada: Heitor (no tigre) tudo 30; Sukuna tudo 20;
-     Gojo tudo 20, Vazio Roxo 50 e Vazio Roxo Maximo HIT KILL */
-  var hitKill = false;
+     Gojo tudo 20 e o Vazio Roxo 50 */
   if (att.transformT > 0){
     var lbl = (label || "").toUpperCase();
-    if (lbl.indexOf("ROXO") >= 0 && lbl.indexOf("MÁXIMO") >= 0){ dmg = 999; hitKill = true; }
-    else if (lbl.indexOf("VAZIO ROXO") >= 0) dmg = 50;
+    if (lbl.indexOf("VAZIO ROXO") >= 0) dmg = 50;
     else if (lbl.indexOf("PANCADA DO MAHORAGA") >= 0) dmg = 40; /* dominio fisico do Mahoraga */
     else if (lbl.indexOf("KOKUSEN SUPREMO") >= 0) dmg = 45; /* maximo do Navio no Modo Kokusen */
     else if (lbl.indexOf("KOKUSEN AÉREO") >= 0) dmg = 28;
@@ -6452,12 +6520,12 @@ function dealDamage(att, def, dmg, label, gainMult, poison, unavoidable, atkKey,
     else dmg = att.c.id === "heitor" ? 30 : (att.c.id === "megumi" || att.c.id === "naruto") ? 25 : 20;
   }
   /* GOJO SHINJUKU: a skin deixa TODO ataque 50% mais forte! */
-  if (att.c.id === "gojo" && isShinjuku("gojo") && !hitKill)
+  if (att.c.id === "gojo" && isShinjuku("gojo"))
     dmg = Math.round(dmg * 1.5);
   /* KYO: habilidade copiada da o DOBRO do dano (especial e dominio) */
-  if (att.copyMult > 1 && att.copyT > 0 && !hitKill) dmg = Math.round(dmg * att.copyMult);
+  if (att.copyMult > 1 && att.copyT > 0) dmg = Math.round(dmg * att.copyMult);
   if (adaptedHit){                 /* ja adaptado a esse ataque: so 1! */
-    dmg = 1; hitKill = false; poison = false;
+    dmg = 1; poison = false;
     def.adaptFxT = Math.max(def.adaptFxT || 0, .9);
     def.adaptNullT = .6;           /* nem paralisia/puxao desse ataque pega */
     if ((def.adaptMsgCd || 0) <= 0){
@@ -6467,7 +6535,7 @@ function dealDamage(att, def, dmg, label, gainMult, poison, unavoidable, atkKey,
       beep(1568, .14, "triangle", .06);
     }
   }
-  if (def.blocking && !hitKill){   /* golpe bateu no escudo: dano bem menor! */
+  if (def.blocking){   /* golpe bateu no escudo: dano bem menor! */
     var chip = Math.max(1, Math.round(dmg * .15));
     def.hp = Math.max(0, def.hp - chip);
     def.blockFlash = 1;
@@ -6508,8 +6576,7 @@ function dealDamage(att, def, dmg, label, gainMult, poison, unavoidable, atkKey,
   def.hurtFlash = 1;                              /* FLASH BRANCO em quem apanhou */
   /* forca da reacao: proporcional ao dano; Kokusen/dominio = maximo */
   var hurtLbl = (label || "").toUpperCase();
-  def.hurtPow = hitKill ? 1.3
-    : (hurtLbl.indexOf("KOKUSEN") >= 0 || hurtLbl.indexOf("DOMÍNIO") >= 0 || hurtLbl.indexOf("DOMINIO") >= 0)
+  def.hurtPow = (hurtLbl.indexOf("KOKUSEN") >= 0 || hurtLbl.indexOf("DOMÍNIO") >= 0 || hurtLbl.indexOf("DOMINIO") >= 0)
       ? 1.25 : Math.max(.2, Math.min(1.1, .18 + dmg / 26));
   /* poeira nos pes enquanto desliza pra tras com o impacto */
   if (def.air <= 0) for (var di = 0; di < 4 + def.hurtPow * 9; di++)
@@ -6533,7 +6600,7 @@ function dealDamage(att, def, dmg, label, gainMult, poison, unavoidable, atkKey,
   /* HIT-STOP: congeladinha de poucos frames no impacto (maior em
      golpe forte) + tremidinha de tela proporcional ao dano */
   shake = Math.max(shake, Math.min(13, 3.5 + dmg * .42));
-  hitstop = Math.max(hitstop, hitKill ? .17 : dmg >= 20 ? .115 : dmg >= 12 ? .075 : .048);
+  hitstop = Math.max(hitstop, dmg >= 20 ? .115 : dmg >= 12 ? .075 : .048);
   var hitX = def.x - att.dir * 52, hitY = def.y - def.air - 195;
   burst(def.x, def.y - def.air - 130, att.c.aura, dmg >= 20 ? 40 : 18, 320);
   burst(hitX, hitY, "#ffffff", 8, 220);
@@ -6542,9 +6609,9 @@ function dealDamage(att, def, dmg, label, gainMult, poison, unavoidable, atkKey,
   impactRing(hitX, hitY, dmg >= 20 ? "#ffd23e" : "#ffffff", dmg >= 20);
   /* NÚMERO DE DANO flutuando: maior e mais vermelho quanto mais forte */
   floater(def.x + (Math.random() - .5) * 36, def.y - def.air - 408,
-    hitKill ? "☠ HIT KILL!" : "-" + dmg,
-    hitKill ? "#c084fc" : dmg >= 20 ? "#ff4d2e" : dmg >= 12 ? "#ffb03e" : "#ffd23e",
-    hitKill ? 48 : Math.min(54, 32 + dmg), hitKill ? 1.8 : 1.0, 88);
+    "-" + dmg,
+    dmg >= 20 ? "#ff4d2e" : dmg >= 12 ? "#ffb03e" : "#ffd23e",
+    Math.min(54, 32 + dmg), 1.0, 88);
   if (label) floater(att.x, att.y - 425, label, "#ffffff");
   beep(dmg >= 20 ? 130 : 200 + Math.random()*80, .14, "sawtooth", .08);
   updateHud();
@@ -6586,7 +6653,7 @@ function endTeamMatch(winnerTeam, how){
   if (fightState !== "fight") return;
   relay = null;
   fightState = "roundEnd";
-  clearPendingTap(); clearGojoCharge();
+  clearPendingTap();
   setSpecialArmed(false);
   allFighters().forEach(function(f){
     setBlocking(f, false);
@@ -6824,21 +6891,42 @@ function spawnOrb(f, kind, dmg, label, speed){
     owner: f, kind: kind, t: 0, dmg: dmg, label: label
   });
 }
+/* Sequencia secreta do Seis Olhos (nao aparece em nenhuma tela):
+   usar o Vazio Roxo de novo rapidinho, dentro da janela curta,
+   dispara o Vazio Roxo Maximo. Vale qualquer jeito de soltar o
+   Roxo (★ sozinho, ★+cima, ★+baixo) e nos dois controles, no
+   multiplayer e no online, porque tudo passa por aqui e pelo
+   doSpecialMove. A janela e menor que o tempo de espera do
+   especial (5s): quem espera o botao recarregar solta o Roxo
+   normal; so a repeticao rapidinha, sem esperar, vira Maximo. */
+var ROXO_JANELA_MS = 4000;
+function roxoSecretReady(f){
+  return !!(f && f.isPlayer && !f._copyExec && visualId(f) === "gojo" &&
+    f.roxoAt && performance.now() - f.roxoAt <= ROXO_JANELA_MS);
+}
+function markRoxoUsed(f, maximo){
+  if (!f || !f.isPlayer || f._copyExec || visualId(f) !== "gojo") return;
+  f.roxoAt = maximo ? 0 : performance.now();   /* Maximo zera: o proximo Roxo e normal */
+}
 function launchRoxo(f, maximo){
-  f.pose = "cast"; f.poseT = .95; f.cooldown = 1.05; f.vx = 0;
+  f.pose = "cast"; f.poseT = maximo ? 1.2 : .95;
+  f.cooldown = maximo ? 1.4 : 1.05; f.vx = 0;
   floater(W / 2, 104, maximo ? "VAZIO ROXO MÁXIMO!" : "VAZIO ROXO!",
     "#c084fc", maximo ? 72 : 60, 1.9, 14);
-  moveFx.push({kind:"roxoCharge", f:f, t:0, dur:.95, launched:false, maximo:!!maximo});
-  beep(160, .45, "sawtooth", .1);
+  moveFx.push({kind:"roxoCharge", f:f, t:0, dur:maximo ? 1.3 : .95,
+    launched:false, maximo:!!maximo});
+  beep(maximo ? 110 : 160, .45, "sawtooth", .1);
   setTimeout(function(){ beep(320, .4, "sawtooth", .08); }, 150);
   setTimeout(function(){ beep(640, .35, "triangle", .08); }, 320);
+  if (maximo) setTimeout(function(){ beep(82, .55, "sawtooth", .12); }, 380);
   if (f.isPlayer) $("msg").textContent = maximo
     ? "VAZIO ROXO MÁXIMO! 🟣"
     : "VAZIO ROXO! 🟣";
 }
-function doVazioRoxo(f, maximo){
+function doVazioRoxo(f){   /* ★ de novo, com o especial aceso */
   if (fightState !== "fight" || f.hp <= 0 || f.stun > 0) return false;
-  if (!f._copyExec && skillCdLeft(f, "special") > 0){ skillCdMsg(f, "special"); return false; }
+  var maximo = roxoSecretReady(f);
+  if (!maximo && skillCdLeft(f, "special") > 0){ skillCdMsg(f, "special"); return false; }
   var cost = maximo ? 35 : 20;
   if (f.energy < cost){
     if (f.isPlayer){
@@ -6846,13 +6934,134 @@ function doVazioRoxo(f, maximo){
         "! Custa " + cost + ", você tem " + Math.floor(f.energy) + ". Bate com Azul e Vermelho pra encher!";
       beep(180, .15, "square", .05);
     }
-    return false;
+    return false;   /* nao gastou: a janela continua aberta pra tentar de novo */
   }
   f.energy -= cost;
   startSkillCd(f, "special", SKILL_CD_SPECIAL);   /* tempo de espera do especial: 5s */
   launchRoxo(f, maximo);
+  markRoxoUsed(f, maximo);
   updateHud();
   return true;
+}
+/* VAZIO ROXO MAXIMO: explosao roxa gigante que pega o mapa
+   INTEIRO e tira metade da vida total (150 de 300) de TODO
+   MUNDO: inimigo, aliado (ate quem espera no 2 VS 2) e o
+   proprio Seis Olhos. Nao e hit kill, nao dobra com skin,
+   forma ou copia, e nem a DEFESA segura: e 150 cravado.
+   Depois dela o mapa fica destruido pelo resto do round
+   (ruinas, cratera, escombros, fumaca e brasas roxas) —
+   menos o Dominio do Sukuna, que e a expansao dele e
+   continua de pe. No round seguinte o mapa volta normal. */
+function explodeRoxoMaximo(att){
+  if (fightState !== "fight" || !att) return;
+  mapDestroyed = selectedMap !== "dominio";
+  roxoBoom = { t: 0, dur: 1.65, x: W / 2, y: 258 };
+  shake = Math.max(shake, 27);
+  hitstop = Math.max(hitstop, .14);
+  beep(54, .85, "sawtooth", .14);
+  setTimeout(function(){ beep(108, .7, "sawtooth", .12); }, 90);
+  setTimeout(function(){ beep(72, .8, "triangle", .12); }, 260);
+  setTimeout(function(){ beep(880, .3, "triangle", .05); }, 420);
+  burst(W / 2, 258, "#a855f7", 42, 520);
+  burst(W / 2, 258, "#ffffff", 22, 420);
+  burst(W / 2, 258, "#35c4ff", 14, 380);
+  burst(W / 2, 258, "#ff3355", 14, 380);
+  burst(110, 330, "#a855f7", 18, 360);
+  burst(W - 110, 330, "#a855f7", 18, 360);
+  impactRing(W / 2, 258, "#c084fc", true);
+  impactRing(W / 2, FLOOR - 16, "#a855f7", true);
+  floater(W / 2, 196, "💥 -150 EM TODO MUNDO!", "#e9d5ff", 46, 1.9, 22);
+
+  /* aliado da ajuda no meio da explosao: volta pra espera */
+  if (assist){
+    var af = assist.f;
+    af.x = assist.fromX; af.air = 0; af.vx = 0;
+    if (af.hp > 150) af.pose = "idle";
+    assist = null;
+  }
+  var arena = allFighters().slice();
+  var targets = (teamMode ? [P, A, C, B] : arena).filter(function(o, i, arr){
+    return o && o.hp > 0 && arr.indexOf(o) === i;
+  });
+  var deaths = [], reserveDeaths = [];
+  targets.forEach(function(o){
+    var inArena = arena.indexOf(o) >= 0;
+    if (o.blocking) setBlocking(o, false);   /* a explosao quebra a defesa */
+    o.hp = Math.max(0, o.hp - 150);          /* metade da vida total, cravado */
+    o.crouchT = 0; o.combo = 0;
+    o.hurtFlash = 1; o.hurtPow = 1.3;
+    fillTrans(o, o === att ? 10 : 18);
+    if (inArena){
+      o.vx = (o.x >= W / 2 ? 1 : -1) * 430;  /* todo mundo voa pra fora do centro */
+      o.cooldown = Math.max(o.cooldown, .55);
+      o.stun = Math.max(o.stun, .3);
+      burst(o.x, o.y - o.air - 200, "#a855f7", 24, 380);
+      burst(o.x, o.y - o.air - 200, "#ffffff", 10, 280);
+      impactRing(o.x, o.y - o.air - 200, "#c084fc", true);
+      floater(o.x, o.y - o.air - 408, "-150", "#c084fc", 56, 1.7, 64);
+    } else {
+      floater(o.team === 0 ? 170 : W - 170, 238,
+        "-150 " + fighterLabel(o).toUpperCase() + "!", "#c084fc", 34, 1.9, 26);
+    }
+    if (o.hp <= 0) deaths.push(o);
+    else if (inArena){ o.pose = "hurt"; o.poseT = .62; }
+  });
+  $("msg").textContent = "VAZIO ROXO MÁXIMO! 🟣💥 A explosão pegou o mapa inteiro: " +
+    "-150 em todo mundo, até no Seis Olhos!" +
+    (mapDestroyed ? " O mapa ficou destruído!" : "");
+  updateHud();
+
+  if (trainingMode){   /* treino nao tem K.O.: quem cair levanta e recarrega */
+    deaths.forEach(function(o){ o.hp = 120; o.pose = "hurt"; o.poseT = .62; });
+    updateHud();
+    return;
+  }
+  if (!deaths.length) return;
+  deaths.forEach(function(o){
+    o.pose = "ko"; o.poseT = 99; o.vx = 0; o.crouchT = 0;
+    endCopy(o, false);
+    if (teamMode && !o.dead){
+      o.dead = true;                        /* acende a bolinha do outro time */
+      if (o.team === 1) winsP++; else winsC++;
+      if (arena.indexOf(o) < 0) reserveDeaths.push(o);
+    }
+  });
+  if (teamMode) renderDots();
+
+  if (!teamMode){
+    var pDead = P.hp <= 0, cDead = C.hp <= 0;
+    if (pDead && cDead){
+      endRoundDraw();                       /* os dois caíram: ninguem pontua */
+      $("msg").textContent = "💥 Os dois caíram na explosão do Vazio Roxo Máximo! " +
+        "EMPATE: o round repete, com o mapa novinho!";
+    } else if (pDead || cDead){
+      endRound(pDead ? C : P, pDead ? P : C, "K.O.!");
+    }
+    return;
+  }
+  /* 2 VS 2: resolve pelos times, nao um por um */
+  var alive0 = [P, A].some(function(o){ return o && o.hp > 0; });
+  var alive1 = [C, B].some(function(o){ return o && o.hp > 0; });
+  if (!alive0 && !alive1){
+    winsP = 0; winsC = 0; renderDots();
+    endRoundDraw();
+    $("msg").textContent = "💥 Todo mundo caiu na explosão do Vazio Roxo Máximo! " +
+      "EMPATE: a partida repete, com o mapa novinho!";
+  } else if (!alive0){
+    endTeamMatch(1, "K.O.!");
+  } else if (!alive1){
+    endTeamMatch(0, "K.O.!");
+  } else if (P.hp <= 0 && C.hp <= 0){
+    startDoubleRelay();                     /* caíram os dois da arena: entram os parceiros */
+  } else if (P.hp <= 0){
+    startRelay(P, A);
+  } else if (C.hp <= 0){
+    startRelay(C, B);
+  } else if (reserveDeaths.length){
+    $("msg").textContent = "💥 " + reserveDeaths.map(function(o){
+      return fighterLabel(o);
+    }).join(" e ") + " caiu na explosão esperando fora da arena! Bolinha acesa ●";
+  }
 }
 /* ★ ESPECIAL do Heitor X (um so!): RAJADA DE VENENO.
    Aperta o botao e ele dispara a rajada na hora, nome grande na tela.
@@ -7630,7 +7839,11 @@ function doSpecialMove(f, move){
      Cortes, Uzumaki, Coelhos, Adaptacao) esperam dentro da
      propria funcao deles. */
   var singleSp = ["heitorx","sukuna4","subhusha","kenjaku","megumi"].indexOf(f.c.id) >= 0;
-  if (!singleSp && !f._copyExec){
+  /* ★▲▼ Roxo de novo dentro da janela curta: vira o Maximo e
+     nao espera o tempo de espera (e a repeticao rapidinha) */
+  var roxoMaximo = f.c.id === "gojo" && (move === "up" || move === "down") &&
+    roxoSecretReady(f);
+  if (!singleSp && !f._copyExec && !roxoMaximo){
     if (skillCdLeft(f, move) > 0){ skillCdMsg(f, move); return false; }
     if (skillCdLeft(f, "special") > 0){ skillCdMsg(f, "special"); return false; }
   }
@@ -7649,21 +7862,26 @@ function doSpecialMove(f, move){
   var foe = foeOf(f);
   var sm = specialSet(f)[move];
   if (!sm) return false;
-  if (f.energy < sm.cost){
+  var spCost = roxoMaximo ? 35 : sm.cost;
+  if (f.energy < spCost){
     if (f.isPlayer){
-      $("msg").textContent = "Falta energia pro " + sm.name + "! Custa " + sm.cost +
+      $("msg").textContent = "Falta energia pro " +
+        (roxoMaximo ? "Vazio Roxo Máximo" : sm.name) + "! Custa " + spCost +
         ", você tem " + Math.floor(f.energy) + ". Bate com golpe normal pra encher!";
       beep(180, .15, "square", .05);
     }
-    return false;
+    return false;   /* nao gastou: a janela continua aberta pra tentar de novo */
   }
-  f.energy -= sm.cost;
+  f.energy -= spCost;
   if (!f._copyExec){   /* tempo de espera do especial: 5s na habilidade e no ★ */
     startSkillCd(f, move, SKILL_CD_SPECIAL);
     startSkillCd(f, "special", SKILL_CD_SPECIAL);
   }
   if (f.c.id === "gojo" && (move === "fwd" || move === "back"))
-    floater(W / 2, 104, sm.label, move === "fwd" ? "#35c4ff" : move === "back" ? "#ff3355" : "#c084fc", 58, 1.8, 14);
+    floater(W / 2, 104, sm.label, move === "fwd" ? "#35c4ff" : "#ff3355", 58, 1.8, 14);
+  else if (f.c.id === "gojo"){
+    /* ★▲▼ Roxo: quem mostra o nome e o launchRoxo */
+  }
   else if (move === "back")
     floater(W / 2, 128, sm.label, "#ff7a1a", 104, 1.9, 14);
   else if (move === "up")
@@ -7688,8 +7906,9 @@ function doSpecialMove(f, move){
     setTimeout(function(){ beep(90, .45, "sawtooth", .1); }, 130);
     if (f.isPlayer) $("msg").textContent = "VERMELHO MÁXIMO! 🔴";
   }
-  else if (f.c.id === "gojo"){   /* ★▲▼ VAZIO ROXO */
-    launchRoxo(f, false);
+  else if (f.c.id === "gojo"){   /* ★▲▼ VAZIO ROXO (de novo rapidinho: MAXIMO!) */
+    launchRoxo(f, roxoMaximo);
+    markRoxoUsed(f, roxoMaximo);
   }
   else if (move === "fwd"){           /* ★▶ KOKUSEN: soco com raios pretos e vermelhos */
     f.pose = "punch"; f.poseT = .42; f.cooldown = .68;
@@ -7982,12 +8201,11 @@ function doMove(f, move){
     if (f.c.id === "megumi"){ isMahoraga(f) ? doAdaptacao(f) : doCoelhos(f); return; }  /* Mahoraga: ADAPTACAO! Megumi: Coelhos! */
     if (fightState !== "fight" || !f.isPlayer) return;
     if (f.c.id === "gojo" && f.armed){   /* ★ de novo: Vazio Roxo! */
-      clearGojoCharge(f);
       if (f.cooldown > 0 || f.stun > 0){
         $("msg").textContent = "★ Espera um pouquinho e aperta o ESPECIAL de novo!";
         return;
       }
-      if (doVazioRoxo(f, false)) setSpecialArmed(false, f);
+      if (doVazioRoxo(f)) setSpecialArmed(false, f);
       return;
     }
     setSpecialArmed(!f.armed, f);
@@ -8006,37 +8224,10 @@ function doMove(f, move){
   }
   if (f.isPlayer && f.armed && specialSet(f)[move]){
     if (fightState !== "fight" || f.hp <= 0) return;
-    if (f.c.id === "gojo" && f.gojoTimer && move === "back"){
-      clearGojoCharge(f); f.cooldown = 0;
-      if (doVazioRoxo(f, true)) setSpecialArmed(false, f);
-      else if (doSpecialMove(f, "fwd")) setSpecialArmed(false, f);
-      return;
-    }
     if (f.cooldown > 0 || f.stun > 0){
       $("msg").textContent = "★ Espera um pouquinho e aperta o botão da habilidade de novo!";
       return;
     }
-    if (f.c.id === "gojo" && move === "fwd"){
-      if (f.energy < 25){
-        $("msg").textContent = "Falta energia pro Azul Máximo! Custa 25, você tem " +
-          Math.floor(f.energy) + ". Bate com Azul e Vermelho pra encher!";
-        beep(180, .15, "square", .05);
-        return;
-      }
-      f.pose = "cast"; f.poseT = .62; f.cooldown = .55; f.vx = 0;
-      floater(f.x + f.dir * 90, f.y - 425, "AZUL MÁXIMO...", "#35c4ff", 34);
-      burst(f.x + f.dir * 100, f.y - 215, "#35c4ff", 18, 220);
-      beep(330, .2, "triangle", .07);
-      setTimeout(function(){ beep(523, .2, "triangle", .07); }, 160);
-      $("msg").textContent = "★ Azul Máximo carregando...";
-      f.gojoTimer = setTimeout(function(){
-        f.gojoTimer = null;
-        if (fightState === "fight" && f.hp > 0 && doSpecialMove(f, "fwd")) setSpecialArmed(false, f);
-      }, 520);
-      if (f === P) gojoChargeTimer = f.gojoTimer;
-      return;
-    }
-    clearGojoCharge(f);
     if (doSpecialMove(f, move)) setSpecialArmed(false, f);
     return;
   }
@@ -9530,7 +9721,7 @@ function endRound(winner, loser, how){
   if (trainingMode){ loser.hp = Math.max(loser.hp, 120); updateHud(); return; }
   if (fightState !== "fight") return;
   fightState = "roundEnd";
-  clearPendingTap(); clearGojoCharge();
+  clearPendingTap();
   setSpecialArmed(false);
   setBlocking(winner, false); setBlocking(loser, false);
   endCopy(winner, false); endCopy(loser, false);
@@ -9583,7 +9774,7 @@ function endRoundDraw(){
   if (trainingMode) return;
   if (fightState !== "fight") return;
   fightState = "roundEnd";
-  clearPendingTap(); clearGojoCharge();
+  clearPendingTap();
   setSpecialArmed(false);
   allFighters().forEach(function(f){ setBlocking(f, false); endCopy(f, false); });
   projectiles = []; summons = []; moveFx = []; specialFx = null; domainClash = null;
@@ -10974,6 +11165,292 @@ function drawCopiasFx(t){
   if (Math.random() < .3)
     burst(kyo.x + (Math.random() - .5) * 260, FLOOR - 8 - Math.random() * 90,
       Math.random() < .65 ? "#a855f7" : "#ff3355", 2, 90);
+}
+/* ===== MAPA DESTRUIDO + EXPLOSAO DO VAZIO ROXO MAXIMO =====
+   Depois da explosao, o cenario fica em ruinas pelo resto do
+   round: silhuetas quebradas, cratera com rachas roxas
+   brilhando no chao, escombros, colunas de fumaca e brasas
+   roxas subindo. Vale Lua, Escola e Shinjuku (cada um com um
+   detalhe seu); o Dominio do Sukuna nunca destroi. Desenha
+   por cima do cenario em cache, entao o round seguinte volta
+   ao normal so de desligar a bandeira. */
+function drawDestroyedMap(t){
+  if (!mapDestroyed || selectedMap === "dominio") return;
+  /* poeira roxa por cima de tudo */
+  ctx.fillStyle = "rgba(18,6,30,.40)";
+  ctx.fillRect(0, 0, W, H);
+  drawGlow("ruinaRoxa", [[0,"rgba(168,85,247,.30)"],[1,"rgba(88,28,180,0)"]],
+    W / 2, FLOOR - 60, 560, 300);
+
+  /* silhuetas em ruinas no horizonte: predios/pilares quebrados */
+  for (var i = 0; i < 12; i++){
+    var bx = i * 86 - 26 + mapHash(i, 7) * 22;
+    var bw = 52 + mapHash(i, 11) * 44;
+    var bh = 84 + mapHash(i, 13) * 196;
+    var top = FLOOR + 4 - bh;
+    ctx.fillStyle = i % 2 ? "rgba(14,9,24,.88)" : "rgba(22,14,34,.86)";
+    ctx.beginPath();
+    ctx.moveTo(bx, FLOOR + 4);
+    ctx.lineTo(bx, top + mapHash(i, 17) * 46);
+    ctx.lineTo(bx + bw * .34, top);
+    ctx.lineTo(bx + bw * .58, top + 26 + mapHash(i, 19) * 40);
+    ctx.lineTo(bx + bw * .82, top + 8 + mapHash(i, 23) * 30);
+    ctx.lineTo(bx + bw, top + 44 + mapHash(i, 29) * 52);
+    ctx.lineTo(bx + bw, FLOOR + 4);
+    ctx.closePath(); ctx.fill();
+    /* janelinhas apagadas, uma ou outra com brasa roxa */
+    for (var wy = 0; wy < 4; wy++) for (var wx = 0; wx < 2; wx++){
+      if (mapHash(i * 9 + wy, wx + 31) < .42) continue;
+      var emberWin = mapHash(i * 5 + wy, wx + 41) > .82;
+      ctx.fillStyle = emberWin
+        ? "rgba(192,132,252," + (.45 + Math.sin(t * 5 + i + wy) * .3) + ")"
+        : "rgba(0,0,0,.55)";
+      ctx.fillRect(bx + 9 + wx * (bw * .42), top + 42 + wy * 44, 13, 18);
+    }
+    /* viga torta caindo da ruina */
+    if (i % 3 === 1){
+      ctx.strokeStyle = "rgba(10,6,18,.92)"; ctx.lineWidth = 9; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(bx + bw * .5, top + 30);
+      ctx.lineTo(bx + bw * .5 + (i % 2 ? 74 : -74), top + 118);
+      ctx.stroke();
+    }
+  }
+  /* detalhe de cada mapa */
+  ctx.save();
+  if (selectedMap === "shinjuku"){
+    /* letreiro de neon quebrado, pendurado e piscando */
+    ctx.translate(742, 128); ctx.rotate(.24);
+    ctx.globalAlpha = Math.sin(t * 13) > -.35 ? .92 : .25;
+    px(ctx, -16, -74, 34, 150, "rgba(8,8,24,.94)");
+    px(ctx, -16, -74, 34, 8, "#ff4da6");
+    px(ctx, -8, -52, 18, 26, "#ff4da6");
+    px(ctx, -8, -14, 18, 26, "rgba(34,211,238,.9)");
+    px(ctx, -8, 24, 18, 26, "rgba(255,77,166,.45)");
+    ctx.globalAlpha = 1; ctx.rotate(-.24); ctx.translate(-742, -128);
+    /* fios pendurados entre os predios */
+    ctx.strokeStyle = "rgba(6,4,14,.9)"; ctx.lineWidth = 4;
+    [[60,70,330,150],[330,150,610,84],[610,84,910,140]].forEach(function(wire){
+      ctx.beginPath(); ctx.moveTo(wire[0], wire[1]);
+      ctx.quadraticCurveTo((wire[0] + wire[2]) / 2, Math.max(wire[1], wire[3]) + 74, wire[2], wire[3]);
+      ctx.stroke();
+    });
+  } else if (selectedMap === "escola"){
+    /* viga do torii quebrada, atravessada e caida */
+    ctx.translate(150, 150); ctx.rotate(.42);
+    px(ctx, -190, -15, 380, 30, "rgba(92,10,22,.94)");
+    px(ctx, -190, -15, 380, 9, "rgba(196,0,46,.75)");
+    ctx.rotate(-.42); ctx.translate(-150, -150);
+    ctx.translate(828, 196); ctx.rotate(-.55);
+    px(ctx, -130, -12, 260, 24, "rgba(92,10,22,.94)");
+    px(ctx, -130, -12, 260, 8, "rgba(196,0,46,.7)");
+    ctx.rotate(.55); ctx.translate(-828, -196);
+    /* lanterna de pedra tombada */
+    ctx.translate(852, FLOOR - 8); ctx.rotate(1.25);
+    px(ctx, -11, -58, 22, 58, "#565e78");
+    px(ctx, -26, -88, 52, 34, "#767d99");
+    px(ctx, -15, -80, 30, 18, "rgba(255,190,90,.5)");
+    ctx.restore(); ctx.save();
+  } else if (selectedMap === "lua"){
+    /* pedras lunares tombadas e rachadas */
+    [[96,1],[864,-1]].forEach(function(rk){
+      ctx.fillStyle = "rgba(28,32,54,.94)";
+      ctx.beginPath();
+      ctx.moveTo(rk[0] - 86, FLOOR + 4);
+      ctx.lineTo(rk[0] - 40 * rk[1], FLOOR - 118);
+      ctx.lineTo(rk[0] + 18 * rk[1], FLOOR - 84);
+      ctx.lineTo(rk[0] + 72, FLOOR + 4);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(192,132,252,.75)"; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(rk[0] - 30 * rk[1], FLOOR - 104);
+      ctx.lineTo(rk[0] - 6 * rk[1], FLOOR - 58);
+      ctx.lineTo(rk[0] + 20 * rk[1], FLOOR - 22);
+      ctx.stroke();
+    });
+  }
+  ctx.restore();
+
+  /* colunas de fumaca subindo das ruinas */
+  [92, 292, 516, 726, 884].forEach(function(sx, ci){
+    for (var j = 0; j < 5; j++){
+      var pp = (t * .13 + j * .21 + ci * .17) % 1;
+      var sy = FLOOR - 24 - pp * 318;
+      var sx2 = sx + Math.sin(t * .9 + ci * 2 + pp * 5) * (10 + pp * 26);
+      var sr = 20 + pp * 52;
+      ctx.fillStyle = "rgba(74,62,96," + (.20 * (1 - pp) + .04) + ")";
+      ctx.beginPath(); ctx.ellipse(sx2, sy, sr, sr * .72, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  /* CRATERA no meio da arena, com rachas roxas brilhando */
+  ctx.fillStyle = "rgba(8,3,16,.90)";
+  ctx.beginPath(); ctx.ellipse(W / 2, FLOOR + 36, 322, 37, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "rgba(42,12,66,.92)";
+  ctx.beginPath(); ctx.ellipse(W / 2, FLOOR + 34, 236, 27, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "rgba(192,132,252,.55)"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(W / 2, FLOOR + 36, 322, 37, 0, Math.PI * .08, Math.PI * .92); ctx.stroke();
+  for (var ci2 = 0; ci2 < 9; ci2++){
+    var ang = (ci2 / 9) * Math.PI * 2 + .35;
+    var len = 190 + mapHash(ci2, 53) * 250;
+    var ex = W / 2 + Math.cos(ang) * len;
+    var ey = FLOOR + 34 + Math.sin(ang) * len * .16;
+    ctx.strokeStyle = "rgba(5,2,10,.92)"; ctx.lineWidth = 7; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(W / 2, FLOOR + 34);
+    ctx.lineTo((W / 2 + ex) / 2 + (mapHash(ci2, 59) - .5) * 44, (FLOOR + 34 + ey) / 2);
+    ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.strokeStyle = "rgba(192,132,252," + (.62 + Math.sin(t * 4 + ci2 * 1.7) * .28) + ")";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(W / 2, FLOOR + 34);
+    ctx.lineTo((W / 2 + ex) / 2 + (mapHash(ci2, 59) - .5) * 44, (FLOOR + 34 + ey) / 2);
+    ctx.lineTo(ex, ey); ctx.stroke();
+  }
+  /* rachas compridas atravessando o chao inteiro */
+  [[0,FLOOR+14,300,FLOOR+30,620,FLOOR+18,W,FLOOR+38],
+   [0,FLOOR+56,260,FLOOR+44,560,FLOOR+60,W,FLOOR+48]].forEach(function(line){
+    ctx.strokeStyle = "rgba(5,2,10,.85)"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(line[0], line[1]);
+    ctx.lineTo(line[2], line[3]); ctx.lineTo(line[4], line[5]); ctx.lineTo(line[6], line[7]);
+    ctx.stroke();
+  });
+
+  /* montes de escombros e pedras espalhadas */
+  [[52,120],[196,74],[764,82],[906,126]].forEach(function(pile, pi){
+    var px0 = pile[0], pw = pile[1];
+    ctx.fillStyle = pi % 2 ? "rgba(38,30,52,.96)" : "rgba(48,38,62,.96)";
+    ctx.beginPath();
+    ctx.moveTo(px0 - pw / 2, FLOOR + 16);
+    ctx.lineTo(px0 - pw * .22, FLOOR - 26 - mapHash(pi, 61) * 22);
+    ctx.lineTo(px0 + pw * .08, FLOOR - 12);
+    ctx.lineTo(px0 + pw * .3, FLOOR - 34 - mapHash(pi, 67) * 18);
+    ctx.lineTo(px0 + pw / 2, FLOOR + 16);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(150,132,180,.5)";
+    ctx.fillRect(px0 - pw * .2, FLOOR - 20, 18, 7);
+    ctx.fillRect(px0 + pw * .14, FLOOR - 30, 14, 6);
+  });
+  for (var ri = 0; ri < 30; ri++){
+    var rx = mapHash(ri, 71) * W;
+    var ry = FLOOR + 8 + mapHash(ri, 73) * 52;
+    var rs = 4 + mapHash(ri, 79) * 13;
+    ctx.fillStyle = ri % 4 === 0 ? "rgba(124,84,180,.85)" : "rgba(52,44,72,.92)";
+    ctx.beginPath();
+    ctx.moveTo(rx - rs, ry); ctx.lineTo(rx - rs * .3, ry - rs * .8);
+    ctx.lineTo(rx + rs * .7, ry - rs * .4); ctx.lineTo(rx + rs, ry + 2);
+    ctx.closePath(); ctx.fill();
+  }
+  /* brasas roxas subindo do chao destruido */
+  for (var ei = 0; ei < 26; ei++){
+    var ep = (t * (.12 + (ei % 5) * .025) + mapHash(ei, 83)) % 1;
+    var ex2 = mapHash(ei, 89) * W + Math.sin(t * 2.2 + ei * 1.9) * 18;
+    var ey2 = FLOOR + 6 - ep * 330;
+    ctx.globalAlpha = (1 - ep) * .9;
+    ctx.fillStyle = ei % 3 === 0 ? "#e9d5ff" : ei % 3 === 1 ? "#c084fc" : "#ff7ad9";
+    var es = 2.4 + (ei % 4);
+    ctx.fillRect(ex2, ey2, es, es);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawDestroyedFront(t){
+  if (!mapDestroyed || selectedMap === "dominio") return;
+  /* fumaca baixa e escombros bem na frente, nas bordas */
+  [[0,1],[W,-1]].forEach(function(cn){
+    ctx.fillStyle = "rgba(12,7,22,.92)";
+    ctx.beginPath();
+    ctx.moveTo(cn[0], H);
+    ctx.lineTo(cn[0], H - 58);
+    ctx.lineTo(cn[0] + cn[1] * 82, H - 34);
+    ctx.lineTo(cn[0] + cn[1] * 168, H - 10);
+    ctx.lineTo(cn[0] + cn[1] * 168, H);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(150,132,180,.45)";
+    ctx.fillRect(cn[1] > 0 ? 26 : W - 62, H - 48, 36, 8);
+  });
+  for (var i = 0; i < 7; i++){
+    var pp = (t * .16 + i * .17) % 1;
+    var sx = (i * 149 + 40) % W + Math.sin(t + i * 2.4) * 30;
+    ctx.fillStyle = "rgba(80,66,104," + (.16 * (1 - pp)) + ")";
+    ctx.beginPath();
+    ctx.ellipse(sx, H - 18 - pp * 92, 66 + pp * 60, 20 + pp * 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+/* A explosao em si: clarão, esfera roxa gigante cobrindo a
+   arena, aneis de choque, raios e pedacos voando. */
+function drawRoxoBoom(t){
+  if (!roxoBoom) return;
+  var p = Math.min(1, roxoBoom.t / roxoBoom.dur);
+  var cx = roxoBoom.x, cy = roxoBoom.y;
+  var fade = p < .42 ? 1 : Math.max(0, 1 - (p - .42) / .58);
+  if (p < .13){   /* clarão inicial */
+    ctx.fillStyle = "rgba(243,232,255," + (.88 * (1 - p / .13)) + ")";
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.fillStyle = "rgba(88,28,180," + (.22 * fade) + ")";
+  ctx.fillRect(0, 0, W, H);
+  var grow = 1 - Math.pow(1 - Math.min(1, p * 2.3), 3);
+  var R = 90 + grow * 590;
+  var g = ctx.createRadialGradient(cx, cy, 8, cx, cy, R);
+  g.addColorStop(0, "rgba(255,255,255," + (.98 * fade) + ")");
+  g.addColorStop(.28, "rgba(233,213,255," + (.95 * fade) + ")");
+  g.addColorStop(.55, "rgba(168,85,247," + (.88 * fade) + ")");
+  g.addColorStop(.82, "rgba(88,28,180," + (.55 * fade) + ")");
+  g.addColorStop(1, "rgba(42,10,68,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(cx, cy, R, R * .8, 0, 0, Math.PI * 2); ctx.fill();
+  /* nucleo branco estourando */
+  var core = R * .34 * (1 - p * .35);
+  ctx.fillStyle = "rgba(255,255,255," + (.92 * fade) + ")";
+  ctx.beginPath(); ctx.ellipse(cx, cy, core, core * .82, 0, 0, Math.PI * 2); ctx.fill();
+  /* aneis de choque abrindo */
+  for (var i = 0; i < 3; i++){
+    var rp = Math.min(1, Math.max(0, p * 1.7 - i * .16));
+    if (rp <= 0) continue;
+    ctx.strokeStyle = i === 0 ? "rgba(255,255,255," + (.9 * fade) + ")"
+      : i === 1 ? "rgba(192,132,252," + (.9 * fade) + ")"
+      : "rgba(255,122,217," + (.75 * fade) + ")";
+    ctx.lineWidth = 13 - i * 3.4;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 70 + rp * 620, (70 + rp * 620) * .78, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  /* onda de choque correndo pelo chao */
+  ctx.strokeStyle = "rgba(216,180,254," + (.85 * fade) + ")";
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.ellipse(cx, FLOOR + 30, 60 + p * 560, 12 + p * 40, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  /* raios roxos estalando pra todos os lados */
+  ctx.lineCap = "round";
+  for (var bi = 0; bi < 14; bi++){
+    var ang = (bi / 14) * Math.PI * 2 + mapHash(bi, 97) * .5;
+    var len = R * (.72 + mapHash(bi, 101) * .5);
+    ctx.strokeStyle = bi % 2 ? "rgba(255,255,255," + (.85 * fade) + ")"
+                             : "rgba(192,132,252," + (.95 * fade) + ")";
+    ctx.lineWidth = bi % 2 ? 3.4 : 6;
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    for (var seg = 1; seg <= 4; seg++){
+      var d = len * seg / 4;
+      var off = Math.sin(t * 42 + bi * 3.1 + seg * 2.2) * 17 * seg / 4;
+      ctx.lineTo(cx + Math.cos(ang) * d - Math.sin(ang) * off,
+                 cy + Math.sin(ang) * d * .82 + Math.cos(ang) * off);
+    }
+    ctx.stroke();
+  }
+  /* pedacos de escombro voando */
+  for (var di = 0; di < 28; di++){
+    var dang = mapHash(di, 103) * Math.PI * 2;
+    var dist = p * (240 + mapHash(di, 107) * 430);
+    var dx = cx + Math.cos(dang) * dist;
+    var dy = cy + Math.sin(dang) * dist * .72 + p * p * 210;
+    var ds = 5 + mapHash(di, 109) * 15;
+    ctx.save(); ctx.translate(dx, dy); ctx.rotate(t * (3 + di % 5) + di);
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = di % 3 === 0 ? "#3b2a56" : di % 3 === 1 ? "#17102a" : "#6d4aa8";
+    ctx.fillRect(-ds / 2, -ds / 3, ds, ds * .66);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
 }
 function drawSpecialFx(t){
   if (!specialFx) return;
@@ -12743,6 +13220,10 @@ function loop(ts){
   var dt = Math.min(.05, (ts - lastTs) / 1000);
   lastTs = ts;
   var t = ts / 1000;
+  if (roxoBoom){
+    roxoBoom.t += dt;
+    if (roxoBoom.t >= roxoBoom.dur) roxoBoom = null;
+  }
 
   if (hitstop > 0){ hitstop -= dt; }
   else {
@@ -12856,7 +13337,7 @@ function loop(ts){
         burst(pr.x - Math.sign(pr.vx) * 46, pr.y + (Math.random() - .5) * 76,
           Math.random() < .6 ? "#39ff6a" : "#a855f7", 3, 80);
       }
-      if (["azul","azulMax","vermelho","vermelhoMax","roxo","roxoMax"].indexOf(pr.kind) >= 0){
+      if (["azul","azulMax","vermelho","vermelhoMax","roxo"].indexOf(pr.kind) >= 0){
         var orbColor = pr.kind.indexOf("azul") === 0 ? "#35c4ff" :
           pr.kind.indexOf("vermelho") === 0 ? "#ff3355" : "#a855f7";
         burst(pr.x - Math.sign(pr.vx) * 40, pr.y + (Math.random() - .5) * 60, orbColor, 3, 80);
@@ -12885,7 +13366,7 @@ function loop(ts){
       var targets = aliveOpponents(pr.owner);
       targets.sort(function(a, b){ return Math.abs(a.x - pr.x) - Math.abs(b.x - pr.x); });
       var target = targets[0] || foeOf(pr.owner);
-      var bigOrb = ["azul","azulMax","vermelho","vermelhoMax","roxo","roxoMax"].indexOf(pr.kind) >= 0;
+      var bigOrb = ["azul","azulMax","vermelho","vermelhoMax","roxo"].indexOf(pr.kind) >= 0;
       if (target.crouchT > 0 && pr.kind !== "fuga" && pr.kind !== "veneno" && pr.kind !== "coelho" && pr.kind !== "espadaGigante" && !bigOrb && !pr.passed &&
           Math.abs(pr.x - target.x) < 70){
         pr.passed = true;                     /* passou por cima do agachado! */
@@ -12896,7 +13377,7 @@ function loop(ts){
         pr.kind === "fuga" ? 86 : pr.kind === "veneno" ? 72 :
         pr.kind === "uzumaki" ? 84 : pr.kind === "minhoca" ? 62 : pr.kind === "curse" ? 48 : pr.kind === "coelho" ? 46 :
         pr.kind === "bolaEclipseMax" ? 96 : pr.kind === "bolaEclipse" ? 80 : pr.kind === "laminaLuz" ? 62 :
-        pr.kind === "roxoMax" ? 98 : pr.kind === "roxo" ? 74 :
+        pr.kind === "roxo" ? 74 :
         (pr.kind === "azulMax" || pr.kind === "vermelhoMax") ? 78 : bigOrb ? 58 : 46;
       if (Math.abs(pr.x - target.x) < hitRange && target.pose !== "ko" &&
           !(target.crouchT > 0 && pr.kind !== "fuga" && pr.kind !== "veneno" && pr.kind !== "coelho" && pr.kind !== "espadaGigante" && !bigOrb)){
@@ -12929,8 +13410,8 @@ function loop(ts){
           impactRing(target.x, pr.y, "#ff3355", true);
           beep(100, .5, "sawtooth", .12);
         }
-        if (pr.kind === "vermelhoMax" || pr.kind === "roxo" || pr.kind === "roxoMax"){
-          shake = Math.max(shake, pr.kind === "roxoMax" ? 20 : 15);
+        if (pr.kind === "vermelhoMax" || pr.kind === "roxo"){
+          shake = Math.max(shake, 15);
           var boomColor = pr.kind === "vermelhoMax" ? "#ff3355" : "#a855f7";
           burst(target.x, pr.y, boomColor, 46, 430);
           burst(target.x, pr.y, "#ffffff", 18, 260);
@@ -12956,8 +13437,8 @@ function loop(ts){
             target.dashVx = (destV - target.x) / target.dashT;
             target.ghostT = 0; target.vx = 0;
             floater(target.x, target.y - 462, pr.kind === "vermelhoMax" ? "EMPURROU MUITO!" : "EMPURROU!", "#ff3355", 30);
-          } else if (pr.kind === "roxo" || pr.kind === "roxoMax"){
-            target.vx = pr.owner.dir * (pr.kind === "roxoMax" ? 520 : 380);
+          } else if (pr.kind === "roxo"){
+            target.vx = pr.owner.dir * 380;
           } else if (pr.kind === "bolaEclipse" || pr.kind === "bolaEclipseMax"){
             target.vx = pr.owner.dir * (pr.kind === "bolaEclipseMax" ? 560 : 440);
           } else if (pr.kind === "rasenganG"){
@@ -13208,7 +13689,9 @@ function loop(ts){
     }
     if (ghosts.length > 6) ghosts.splice(0, ghosts.length - 6);
     for (var mi = moveFx.length - 1; mi >= 0; mi--){
-      var mf = moveFx[mi]; mf.t += dt;
+      var mf = moveFx[mi];
+      if (!mf) break;   /* a lista foi limpa no meio (K.O./revezamento) */
+      mf.t += dt;
       if (mf.kind === "cortes" && fightState === "fight" && mf.f.hp > 0){
         [.34, .62].forEach(function(lt, li){
           if (!mf.launched[li] && mf.t >= lt){
@@ -13249,16 +13732,20 @@ function loop(ts){
       if (mf.kind === "roxoCharge" && fightState === "fight" && mf.f.hp > 0){
         var rf2 = mf.f, rx2 = rf2.x + rf2.dir * 120, ry2 = rf2.y - rf2.air - 235;
         if (!mf.launched){
-          burst(rx2 + (Math.random() - .5) * 90, ry2 + (Math.random() - .5) * 90,
-            Math.random() < .5 ? "#a855f7" : (Math.random() < .5 ? "#35c4ff" : "#ff3355"), 4, 130);
-          if (mf.t >= .45){
+          var spread = mf.maximo ? 170 : 90;
+          burst(rx2 + (Math.random() - .5) * spread, ry2 + (Math.random() - .5) * spread,
+            Math.random() < .5 ? "#a855f7" : (Math.random() < .5 ? "#35c4ff" : "#ff3355"),
+            mf.maximo ? 6 : 4, mf.maximo ? 190 : 130);
+          if (mf.maximo && mf.t >= .6){
             mf.launched = true;
-            shake = Math.max(shake, mf.maximo ? 14 : 10);
+            explodeRoxoMaximo(rf2);   /* nao voa esfera: EXPLODE o mapa inteiro! */
+          } else if (!mf.maximo && mf.t >= .45){
+            mf.launched = true;
+            shake = Math.max(shake, 10);
             beep(90, .55, "sawtooth", .12);
             burst(rx2, ry2, "#a855f7", 36, 360);
             burst(rx2, ry2, "#ffffff", 16, 240);
-            spawnOrb(rf2, mf.maximo ? "roxoMax" : "roxo", mf.maximo ? 32 : 20,
-              mf.maximo ? "VAZIO ROXO MÁXIMO!" : "Vazio Roxo!", mf.maximo ? 630 : 690);
+            spawnOrb(rf2, "roxo", 20, "Vazio Roxo!", 690);
           }
         }
       }
@@ -13370,6 +13857,7 @@ function loop(ts){
   }
   ctx.imageSmoothingEnabled = false;
   drawStage(t);
+  drawDestroyedMap(t);   /* ruinas por cima do cenario, atras dos lutadores */
   drawEntranceBack(t);
   /* sombras */
   allFighters().forEach(function(f){
@@ -13697,8 +14185,8 @@ function loop(ts){
   moveFx.forEach(function(mf){
     if (mf.kind !== "roxoCharge" || mf.launched) return;
     var f = mf.f, hx = f.x + f.dir * 120, hy = f.y - f.air - 235;
-    var p = Math.min(1, mf.t / .45);
-    var r = (mf.maximo ? 34 + p * 62 : 28 + p * 44) + Math.sin(t * 26) * 4;
+    var p = Math.min(1, mf.t / (mf.maximo ? .6 : .45));
+    var r = (mf.maximo ? 38 + p * 92 : 28 + p * 44) + Math.sin(t * 26) * 4;
     drawOrb(hx, hy, r, "rgba(192,132,252,.97)", "rgba(88,28,180,.92)", t, f.dir);
     /* esferinhas azul e vermelha girando em volta, se juntando */
     var orbit = (1 - p) * 95 + 26;
@@ -13722,9 +14210,9 @@ function loop(ts){
   });
   /* projéteis */
   projectiles.forEach(function(pr){
-    if (["azul","azulMax","vermelho","vermelhoMax","roxo","roxoMax"].indexOf(pr.kind) >= 0){
+    if (["azul","azulMax","vermelho","vermelhoMax","roxo"].indexOf(pr.kind) >= 0){
       /* esferas do Gojo voando: Azul, Vermelho e Vazio Roxo */
-      var orbR = pr.kind === "roxoMax" ? 92 : pr.kind === "roxo" ? 68 :
+      var orbR = pr.kind === "roxo" ? 68 :
         (pr.kind === "azulMax" || pr.kind === "vermelhoMax") ? 66 : 46;
       var pulse = 1 + Math.sin(t * 18) * .06;
       if (pr.kind.indexOf("azul") === 0)
@@ -13984,6 +14472,8 @@ function loop(ts){
     }
   });
   ctx.globalAlpha = 1;
+  drawDestroyedFront(t);
+  drawRoxoBoom(t);       /* explosao gigante por cima da arena, embaixo dos textos */
   drawDomainClashFront(t);
   /* textos flutuantes */
   floaters.forEach(function(fl){
@@ -14321,8 +14811,10 @@ function clearBuffered(f){
 function tryPlayerMove(move, f){
   f = f || P;
   if (!f) return;
-  /* habilidade ainda no tempo de espera: avisa na hora quanto falta */
-  if (SKILL_MOVES.indexOf(move) >= 0 && skillCdLeft(f, move) > .5){
+  /* habilidade ainda no tempo de espera: avisa na hora quanto falta
+     (menos o Roxo repetido rapidinho com o ★ aceso: ele sai na hora) */
+  if (SKILL_MOVES.indexOf(move) >= 0 && skillCdLeft(f, move) > .5 &&
+      !(f.armed && (move === "up" || move === "down") && roxoSecretReady(f))){
     skillCdMsg(f, move);
     return;
   }
@@ -16293,6 +16785,9 @@ document.addEventListener("click", function(e){
   }
   function applySnapshot(d){
     if (!P || !C) return;
+    /* mapa destruido vale igual nas duas telas (dono da sala manda) */
+    if (typeof d.destroyed === "boolean" && typeof mapDestroyed !== "undefined")
+      mapDestroyed = d.destroyed && selectedMap !== "dominio";
     /* dono da sala manda: vida/energia/rounds da foto dele valem */
     [[P, d.p, true], [C, d.c, false]].forEach(function(pair){
       var f = pair[0], s = pair[1], isRemote = pair[2];
@@ -16348,6 +16843,7 @@ document.addEventListener("click", function(e){
         send({ t: "snap", id: myId, p: fighterSnap(P), c: fighterSnap(C),
                winsP: winsP, winsC: winsC, round: roundNum,
                timer: timer, state: fightState,
+               destroyed: (typeof mapDestroyed !== "undefined" && !!mapDestroyed),
                clash: domainClash ? domainClash.pos : null });
       } else {
         var lf = localFighter();
