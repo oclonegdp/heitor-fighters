@@ -5,6 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
+<script>
+/* ===== CELULAR x PC (v5) =====
+   Celular/tela de toque: tudo normal, so botoes nomeados e
+   analogico, SEM numero de tecla nenhum (nada de 1-2-3-4).
+   PC sem toque (mouse + teclado): diferente, com as dicas de
+   tecla 1-4, E, F, G, P e clique. Detecta antes de pintar. */
+(function(){
+  function isPC(){
+    if (!window.matchMedia) return false;
+    var fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+    var coarse = matchMedia("(any-pointer:coarse)").matches;
+    return fine && !coarse;
+  }
+  function apply(){
+    var pc = isPC();
+    document.documentElement.classList.toggle("is-pc", pc);
+    document.documentElement.classList.toggle("is-touch", !pc);
+    window.HF_IS_PC = pc;
+  }
+  window.HF_isPC = isPC;
+  apply();
+  ["(hover:hover) and (pointer:fine)","(any-pointer:coarse)"].forEach(function(q){
+    var mq = matchMedia(q);
+    if (mq.addEventListener) mq.addEventListener("change", apply);
+    else if (mq.addListener) mq.addListener(apply);
+  });
+})();
+</script>
 <title>HEITOR FIGHTERS — O Torneio do Mangá</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -2595,6 +2623,32 @@
   .v2-badge small{font-family:inherit;font-size:.62em;letter-spacing:.03em;opacity:.95}
   @keyframes v2pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
   @media(prefers-reduced-motion:reduce){.v2-badge{animation:none}}
+  /* ===== v5: CELULAR NORMAL x PC COM TECLAS =====
+     Dica de teclado (1-2-3-4, E, F, G, P, WASD, clique) SO no PC.
+     No celular/toque nunca aparece: so botao nomeado + analogico. */
+  .pc-only{display:none!important}
+  html.is-pc .pc-only{display:inline!important}
+  html.is-pc .pc-only-block{display:block!important}
+  html.is-pc .touch-only{display:none!important}
+  /* numerozinho decorativo dos botoes do menu: so no PC */
+  html.is-touch .home-btn::after{content:none!important;display:none!important}
+  /* selinho da tecla no cantinho do botao (so PC) */
+  .key-hint{position:absolute;top:-7px;left:-7px;z-index:3;min-width:22px;height:22px;
+    padding:0 5px;border-radius:7px;border:2px solid #fff;background:#14101f;color:#ffe600;
+    font-family:"Barlow Condensed",sans-serif;font-size:14px;font-weight:700;line-height:19px;
+    text-align:center;letter-spacing:.04em;box-shadow:0 3px 8px rgba(0,0,0,.65);pointer-events:none}
+  html.is-pc .attacks .btn .key-hint,html.is-pc .mp-btn .key-hint{display:block!important}
+  .attacks .btn .key-hint,.mp-btn .key-hint{display:none!important}
+  .mp-btn{position:relative}
+  html.is-pc #tapHint{white-space:normal;max-width:94%;text-align:center;line-height:1.35}
+  .controls-help{max-width:760px;margin:14px auto 0;padding:12px 16px;border:2px solid #54377a;
+    border-radius:16px;background:rgba(20,12,36,.88);color:#e9defc;font-weight:700;
+    font-size:clamp(13.5px,2.4vw,16.5px);line-height:1.55;text-align:center}
+  .controls-help b{color:#ffe600}
+  @media(orientation:landscape) and (max-height:620px),
+         (orientation:portrait) and (max-width:900px){
+    .controls-help{margin-top:8px;padding:8px 12px;font-size:13px;line-height:1.45}
+  }
 </style>
 </head>
 <body>
@@ -2614,7 +2668,7 @@
   <section id="homeMenu">
     <h1 class="title home-title logo" aria-label="Heitor Fighters"><span class="logo-main">HEITOR</span><span class="logo-slash" aria-hidden="true">/</span><span class="logo-sub">FIGHTERS</span></h1>
     <p class="subtitle tagline">Heitor Universe · 15 Lutadores · 4 Arenas</p>
-    <p class="v2-badge" role="status">✨ HABILIDADES NOVAS v4 ✨<small>tudo de volta igual antes: tigre bonitão e serpente bonitona! 🐯🐍</small></p>
+    <p class="v2-badge" role="status">✨ CONTROLES NOVOS v5 ✨<small>celular normal, sem número de tecla · PC com as teclas! 📱⌨</small></p>
     <p class="press-start">Selecione um modo de jogo</p>
     <div class="player-row">
       <div class="player-badge" id="playerBadge">
@@ -2709,6 +2763,7 @@
       </div>
       <button class="back-btn" id="settingsBackBtn">⬅ Voltar</button>
     </div>
+    <p class="controls-help"><span class="touch-only">📱 <b>No celular:</b> analógico na esquerda só anda, pula e agacha · botões nomeados da direita soltam cada habilidade · ★ especial, defesa, domínio e forma nos botões deles. Sem número de tecla nenhum!</span><span class="pc-only">⌨ <b>No PC:</b> <b>WASD</b> ou setas anda, pula e agacha · teclas <b>1–4</b> habilidades · <b>E</b> especial · <b>F</b> defesa (segurar) · <b>G</b> domínio · <b>P</b> forma · <b>clique esquerdo</b> soco.</span></p>
   </section>
 
   <!-- LOJA: pagina de skins (50 moedas) e pagina de icones de jogador (30 moedas) -->
@@ -2730,7 +2785,7 @@
     <h1 class="title logo" aria-label="Heitor Fighters"><span class="logo-main">HEITOR</span><span class="logo-slash" aria-hidden="true">/</span><span class="logo-sub">FIGHTERS</span></h1>
     <p class="mode-banner" id="modeBanner">MODO TREINO — o inimigo fica parado, sem atacar. Vida e energia recarregam sozinhas.</p>
     <p class="subtitle tagline">Heitor Universe · 15 Lutadores · 4 Arenas</p>
-    <p class="v2-badge" role="status">✨ HABILIDADES NOVAS v4 ✨</p>
+    <p class="v2-badge" role="status">✨ CONTROLES NOVOS v5 ✨</p>
     <p class="rotate-hint">Experiência em tela cheia, na horizontal</p>
     <div class="step active" id="step1">
     <div class="pick-label" id="pick1">Escolha seu lutador</div>
@@ -2982,8 +3037,8 @@
       <button id="fightBtn">Lutar</button>
       <button class="back-btn" id="backToStep2">⬅ Trocar o inimigo</button>
     </div>
-    <p class="howto">Antes da luta tem a <b>animação de entrada</b> de cada lutador (o Heitor pulando na frente do sofá comemorando o gol do Brasil na TV, o Sukuna sentado igual Sukuna — mão na bochecha, perna cruzada — tomando suco de morango de canudinho, o Heitor X rindo HAHAHA, o Heitor da Luz levantando a espada de luz, o <b>Heitor Doors</b> mostrando o olho do hotel e o <b>Heitor EXE</b> sentado na pilha de ossos rindo HAHAHA — na loja ele tem a skin <b>EXE Corrompido</b>, todo glitch roxo e vermelho!). E quando o <b>Heitor EXE</b> luta contra o <b>Heitor da Luz</b>, sem skin nenhuma nos dois, em qualquer mapa, tem <b>discurso no começo da luta</b>: o EXE fala “Eu irei dominar o mundo!” e o Heitor da Luz responde “Não quando eu estiver aqui!” — <b>toque na tela para pular</b>. Tem o mapa <b>Cidade Neon</b> 🌃, a cidade de neon à noite, com prédios, letreiros brilhando, o telão do gato, táxi passando e chuvinha. Cada lutador tem <b>dois pontinhos</b> ao lado da barra de vida: quem ganha um round <b>acende um pontinho</b> ●, e quem acender <b>os dois pontinhos ganha a partida</b>!
-      Vire o celular <b>deitado</b>. Tem <b>🕹 ANALÓGICO</b> na esquerda, igual controle de verdade, e ele é <b>só movimento</b>: empurra pros lados pra andar, pra cima pra pular e pra baixo pra agachar. As <b>habilidades</b> ficam nos botões da direita, um botão nomeado pra cada golpe, e cada habilidade <b>espera 3 segundos</b> pra usar de novo (o botão mostra a contagem). O <b>★ ESPECIAL</b> acende e depois você aperta o <b>botão da habilidade</b> pra soltar a versão especial do golpe, gastando um pouquinho de energia. O botão <b>DOMÍNIO</b> é o golpe máximo, com <b>100</b> de energia — e se os dois estiverem com 100 quando um abrir o domínio, vira <b>BATALHA DE DOMÍNIOS</b>: aperta o botão <b>SOCO</b> 👊 sem parar pra empurrar a fronteira! A <b>barra amarela</b> enche lutando: cheia, aperta <b>⚡ TRANSFORMAR</b> pra entrar na forma transformada. Segura a <b>DEFESA</b> 🛡 pra tomar bem menos dano. No <b>teclado</b>: WASD anda, pula e agacha, teclas <b>1–4</b> são as habilidades, <b>E</b> especial, <b>F</b> defesa, <b>G</b> domínio, <b>P</b> forma e <b>clique esquerdo</b> soco. Dois toques rápidos numa direção fazem movimento: <b>▶▶</b> avança pra cima do inimigo, <b>▼▼</b> agacha, <b>◀◀</b> esquiva pra trás e <b>▲▲</b> pula.
+    <p class="howto">Antes da luta tem a <b>animação de entrada</b> de cada lutador (o Heitor pulando na frente do sofá comemorando o gol do Brasil na TV, o Sukuna sentado igual Sukuna — mão na bochecha, perna cruzada — tomando suco de morango de canudinho, o Heitor X rindo HAHAHA, o Heitor da Luz levantando a espada de luz, o <b>Heitor Doors</b> mostrando o olho do hotel e o <b>Heitor EXE</b> sentado na pilha de ossos rindo HAHAHA — na loja ele tem a skin <b>EXE Corrompido</b>, todo glitch roxo e vermelho!). E quando o <b>Heitor EXE</b> luta contra o <b>Heitor da Luz</b>, sem skin nenhuma nos dois, em qualquer mapa, tem <b>discurso no começo da luta</b>: o EXE fala “Eu irei dominar o mundo!” e o Heitor da Luz responde “Não quando eu estiver aqui!” — <span class="touch-only"><b>toque na tela para pular</b></span><span class="pc-only"><b>clique ou aperte uma tecla para pular</b></span>. Tem o mapa <b>Cidade Neon</b> 🌃, a cidade de neon à noite, com prédios, letreiros brilhando, o telão do gato, táxi passando e chuvinha. Cada lutador tem <b>dois pontinhos</b> ao lado da barra de vida: quem ganha um round <b>acende um pontinho</b> ●, e quem acender <b>os dois pontinhos ganha a partida</b>!
+      <span class="touch-only">Vire o celular <b>deitado</b>. </span>Tem <b>🕹 ANALÓGICO</b> na esquerda, igual controle de verdade, e ele é <b>só movimento</b>: empurra pros lados pra andar, pra cima pra pular e pra baixo pra agachar. As <b>habilidades</b> ficam nos botões da direita, um botão nomeado pra cada golpe, e cada habilidade <b>espera 3 segundos</b> pra usar de novo (o botão mostra a contagem). O <b>★ ESPECIAL</b> acende e depois você aperta o <b>botão da habilidade</b> pra soltar a versão especial do golpe, gastando um pouquinho de energia. O botão <b>DOMÍNIO</b> é o golpe máximo, com <b>100</b> de energia — e se os dois estiverem com 100 quando um abrir o domínio, vira <b>BATALHA DE DOMÍNIOS</b>: aperta o botão <b>SOCO</b> 👊 sem parar pra empurrar a fronteira! A <b>barra amarela</b> enche lutando: cheia, aperta <b>⚡ TRANSFORMAR</b> pra entrar na forma transformada. Segura a <b>DEFESA</b> 🛡 pra tomar bem menos dano. <span class="pc-only">No <b>teclado do PC</b>: WASD ou setas anda, pula e agacha, teclas <b>1–4</b> são as habilidades, <b>E</b> especial, <b>F</b> defesa, <b>G</b> domínio, <b>P</b> forma e <b>clique esquerdo</b> soco.</span> Dois toques rápidos numa direção fazem movimento: <b>▶▶</b> avança pra cima do inimigo, <b>▼▼</b> agacha, <b>◀◀</b> esquiva pra trás e <b>▲▲</b> pula.
       ✨ <b>HABILIDADES NOVAS v4</b>: os personagens do <b>MANGÁ</b> voltaram aos golpes <b>originais</b> — ninguém troca a habilidade deles! O <b>Heitor</b> 🐯 voltou <b>todinho ao original, tudo bonito igual antes</b>: <b>Soco-Soco-Chute</b>, <b>Voadora</b>, a <b>Serpente da Mente bonitona</b> que enrola e segura o inimigo e o <b>Tigre da Mente bonitão</b> que pula em cima dele; especiais <b>Kokusen</b>, <b>Chute de Kokusen</b>, <b>Fuga</b> e <b>Cortes da ponta dos dedos</b>; domínio <b>Mundo da Mente Carmesim</b> e transformação <b>Montado no Tigre</b>. O <b>Sukuna</b> miniatura 🦇 voltou ao original: <b>Kokusen Carmesim</b>, <b>Cortes Carmesim</b>, <b>Chute Carmesim</b> e <b>Fuga</b>, domínio <b>Lua Carmesim</b> e <b>Capa de Fogo</b>. O <b>Heitor X</b> ☠ voltou ao original: golpes todos de <b>veneno</b> que acumula, um único especial, a <b>Rajada de Veneno</b>, e com 100 o domínio vira a <b>Rajada de Veneno Gigante</b>. Já os do <b>Heitor Universe</b> mantêm os golpes novos: <b>Heitor da Luz</b> ✨ <b>Prisma de Luz</b> e <b>Forma Aurora</b>, <b>Heitor EXE</b> 💀 <b>Quadrados Glitch</b>, <b>Kyo</b> 🪞 espelhos quebrados e <b>Reflexo Trocado</b>, <b>Heitor Doors</b> 🔑 <b>Chave Voadora</b> (chave é só do Doors!), <b>Heitor Pesadelos</b> 😈 <b>Travesseiro Assombrado</b> e <b>Bicho-Papão</b>, <b>Heitor Guerreiro</b> 🏋 <b>Halter Voador</b>, <b>Heitor Campos</b> 🦶 lutando com as pernas, <b>Heitor Ninja</b> 🥷 <b>Shuriken Tripla</b>, <b>Heitor K-pop</b> 🎤 <b>Microfone Voador</b>, <b>Heitor Animona</b> 🐰 <b>Coelhinho Saltador</b>, <b>Heitor Nanatsu</b> 🎨 <b>Tinta Arco-Íris</b> e <b>Heitor Velocidade</b> 🛼 <b>Patins Turbo</b>!</p>
     </div>
   </section>
@@ -3064,15 +3119,15 @@
     </div>
     <div class="controls">
       <div class="attacks" id="attacks">
-        <button class="btn skill" id="btnSkillBack" aria-label="Habilidade ◀">◀<small id="lblSkillBack">Habilidade</small></button>
-        <button class="btn skill" id="btnSkillUp" aria-label="Habilidade ▲">▲<small id="lblSkillUp">Habilidade</small></button>
-        <button class="btn skill" id="btnSkillDown" aria-label="Habilidade ▼">▼<small id="lblSkillDown">Habilidade</small></button>
-        <button class="btn skill" id="btnSkillFwd" aria-label="Habilidade ▶">▶<small id="lblSkillFwd">Habilidade</small></button>
-        <button class="btn" id="btnPunch" aria-label="Soco">👊<small>Soco</small></button>
-        <button class="btn" id="btnDefense" aria-label="Defesa, segura para defender">🛡<small>Defesa</small></button>
-        <button class="btn" id="btnSpecial" aria-label="Especial: aperta e depois aperta o botão da habilidade">★<small id="lblSpecialBtn">Especial</small><span id="lblSpecial" hidden></span></button>
-        <button class="btn" id="btnDomain" aria-label="Domínio">🌀<small id="lblDomainBtn">Domínio</small><span id="lblDomain" hidden></span></button>
-        <button class="btn" id="btnTransform" aria-label="Transformar">⚡<small>Forma</small><span id="lblTransform" hidden></span></button>
+        <button class="btn skill" id="btnSkillBack" aria-label="Habilidade ◀"><span class="key-hint" aria-hidden="true">1</span>◀<small id="lblSkillBack">Habilidade</small></button>
+        <button class="btn skill" id="btnSkillUp" aria-label="Habilidade ▲"><span class="key-hint" aria-hidden="true">2</span>▲<small id="lblSkillUp">Habilidade</small></button>
+        <button class="btn skill" id="btnSkillDown" aria-label="Habilidade ▼"><span class="key-hint" aria-hidden="true">3</span>▼<small id="lblSkillDown">Habilidade</small></button>
+        <button class="btn skill" id="btnSkillFwd" aria-label="Habilidade ▶"><span class="key-hint" aria-hidden="true">4</span>▶<small id="lblSkillFwd">Habilidade</small></button>
+        <button class="btn" id="btnPunch" aria-label="Soco"><span class="key-hint" aria-hidden="true">🖱</span>👊<small>Soco</small></button>
+        <button class="btn" id="btnDefense" aria-label="Defesa, segura para defender"><span class="key-hint" aria-hidden="true">F</span>🛡<small>Defesa</small></button>
+        <button class="btn" id="btnSpecial" aria-label="Especial: aperta e depois aperta o botão da habilidade"><span class="key-hint" aria-hidden="true">E</span>★<small id="lblSpecialBtn">Especial</small><span id="lblSpecial" hidden></span></button>
+        <button class="btn" id="btnDomain" aria-label="Domínio"><span class="key-hint" aria-hidden="true">G</span>🌀<small id="lblDomainBtn">Domínio</small><span id="lblDomain" hidden></span></button>
+        <button class="btn" id="btnTransform" aria-label="Transformar"><span class="key-hint" aria-hidden="true">P</span>⚡<small>Forma</small><span id="lblTransform" hidden></span></button>
       </div>
     </div>
 
@@ -3087,6 +3142,18 @@
 
 <script>
 "use strict";
+/* v5: PC sem toque mostra dica de tecla; celular/toque, nunca */
+function isPC(){ return !!(window.HF_isPC ? window.HF_isPC() : window.HF_IS_PC); }
+function pcKeysHint(){
+  return "⌨ WASD/setas anda, pula e agacha · 1–4 habilidades · E especial · F defesa · G domínio · P forma · clique soco";
+}
+function refreshDeviceHints(){
+  var sk = document.getElementById("skipHint");
+  if (sk) sk.textContent = isPC() ? "CLIQUE OU APERTA UMA TECLA PARA PULAR" : "TOQUE NA TELA PARA PULAR";
+}
+if (document.readyState === "loading")
+  document.addEventListener("DOMContentLoaded", refreshDeviceHints);
+else refreshDeviceHints();
 /* ================= PERSONAGENS ================= */
 var CHARS = {
   heitor: {
@@ -4699,7 +4766,7 @@ function updateSelectionSummary(){
       "<span class='mirror'>👥 2 VS 2 revezamento: um de cada equipe na arena; quem cair acende uma bolinha ● e o parceiro entra!</span>"
     : multiMode
     ? "Jogador 1: <span class='you'>" + you + "</span> &nbsp;VS&nbsp; Jogador 2: <span class='foe'>" + foe + "</span>" +
-      "<span class='mirror'>🎮 Mesmo celular: Jogador 1 joga no lado ESQUERDO (azul) e o Jogador 2 no lado DIREITO (vermelho)!" +
+      "<span class='mirror'>🎮 Mesmo aparelho: Jogador 1 joga no lado ESQUERDO (azul) e o Jogador 2 no lado DIREITO (vermelho)!" +
       (mirror ? " 🪞 Mesmo personagem: o do Jogador 2 vai ter outra cor pra saber quem é quem." : "") + "</span>"
     : "Você: <span class='you'>" + you + "</span> &nbsp;VS&nbsp; Inimigo: <span class='foe'>" + foe + "</span>" +
       (mirror ? "<span class='mirror'>🪞 Luta espelhada! O inimigo vai ter outra cor pra você saber quem é quem.</span>" : "");
@@ -4712,7 +4779,7 @@ function updateSelectionSummary(){
   banner.textContent = trainingMode
     ? "🥋 MODO TREINO: o inimigo vai ser um boneco parado, sem atacar. Vida e energia recarregam sozinhas!"
     : multiMode
-    ? "🎮 MULTIPLAYER no mesmo celular! Jogador 1 (1P, azul) joga no lado ESQUERDO e o Jogador 2 (2P, vermelho) no lado DIREITO: cada um com seu analógico e seus botões de habilidade. Primeiro o Jogador 1 escolhe, depois o Jogador 2!"
+    ? "🎮 MULTIPLAYER no mesmo aparelho! Jogador 1 (1P, azul) joga no lado ESQUERDO e o Jogador 2 (2P, vermelho) no lado DIREITO: cada um com seu analógico e seus botões de habilidade. Primeiro o Jogador 1 escolhe, depois o Jogador 2!"
     : "👥 MODO 2 VS 2 (revezamento): só um de cada equipe na arena! Quando ele morre, acende uma bolinha ● e o parceiro entra. Toca no retratinho do aliado pra ele ajudar rapidinho!";
   banner.classList.toggle("show", trainingMode || teamMode || multiMode);
 }
@@ -5937,7 +6004,7 @@ function beginRound(){
       fighterLabel(A) + " espera no retratinho: toca nele pra ajuda rapidinha, e se você cair ele entra e você controla ele!";
   } else if (roundNum === 1){
     var kitP = v2Kit(P), mvP = v2Moves(P), spP = v2Specials(P);
-    $("msg").textContent = "✨ HABILIDADES NOVAS v4! " +
+    $("msg").textContent = "✨ CONTROLES NOVOS v5! " +
       (P.c.id === "heitor" ? "🐯 Heitor original: tigre bonitão e serpente bonitona! " :
        (P.c.id === "sukuna" || P.c.id === "heitorx") ? "📖 Golpes originais do mangá de volta! " : "") +
       "Você é o " + fighterLabel(P) +
@@ -6027,9 +6094,13 @@ function startFight(){
   $("ptagL").textContent = "1P";
   $("ptagR").textContent = multiMode ? "2P" : "CPU";
   $("ptagR").classList.toggle("cpu", !multiMode);
+  refreshDeviceHints();
   $("tapHint").textContent = multiMode
-    ? "🎮 1P azul na ESQUERDA × 2P vermelho na DIREITA · analógico só anda, pula e agacha!"
-    : "🕹 Analógico: só andar, pular e agachar · Botões da direita: uma habilidade em cada um!";
+    ? (isPC()
+        ? "⌨ 1P: WASD + 1–4/E/F/G/P/clique · 2P: setas + , . N M / ; ' B/Shift"
+        : "🎮 1P azul na ESQUERDA × 2P vermelho na DIREITA · analógico só anda, pula e agacha!")
+    : (isPC() ? pcKeysHint()
+        : "🕹 Analógico: só andar, pular e agachar · Botões da direita: uma habilidade em cada um!");
   resetMpAnalogs();
   refreshTeamHudNames();
   $("vsImgL").src = idleSpriteSrc(P.c.id);
@@ -6047,7 +6118,7 @@ function startFight(){
     : multiMode ? "2P " + fighterLabel(C) : fighterLabel(C);
   $("vsStage").textContent = "Mapa: " + MAP_NAMES[selectedMap] +
     (trainingMode ? " · Modo treino" : teamMode ? " · 2 VS 2!"
-      : multiMode ? " · Multiplayer: 2 jogadores no mesmo celular!"
+      : multiMode ? " · Multiplayer: 2 jogadores no mesmo aparelho!"
       : mirror ? " · Luta espelhada!" : "");
   screen = "game";
   stopAttract();
@@ -7899,7 +7970,8 @@ var SKILL_ARROW = { fwd:"▶", back:"◀", up:"▲", down:"▼" };
 function updateSkillLabels(){
   if (!P) return;
   var bp = $("btnPunch");   /* Campos luta com as pernas: o botao vira CHUTE */
-  if (bp) bp.innerHTML = P.c.id === "campos" ? "🦶<small>Chute</small>" : "👊<small>Soco</small>";
+  if (bp) bp.innerHTML = "<span class=\"key-hint\" aria-hidden=\"true\">🖱</span>" +
+    (P.c.id === "campos" ? "🦶<small>Chute</small>" : "👊<small>Soco</small>");
   var moves = v2Moves(P), specials = v2Specials(P);
   ["fwd","back","up","down"].forEach(function(mv){
     var spec = (specialArmed && specials) ? specials[mv] : moves[mv];
@@ -11372,6 +11444,15 @@ function updateMpLabels(){
           (move === "specialToggle" ? "special" : move);
         btn.setAttribute("aria-label",
           "Jogador " + (idx + 1) + ": " + (fixedLabels[move] || "habilidade " + icons[move]));
+        var keyHints = idx === 0
+          ? { back:"1", up:"2", down:"3", fwd:"4", specialToggle:"E",
+              domain:"G", punch:"🖱", defense:"F", transform:"P" }
+          : { back:".", up:",", down:"M", fwd:"N", specialToggle:";",
+              domain:"'", punch:"/", defense:"⇧", transform:"B" };
+        var kh = document.createElement("span");
+        kh.className = "key-hint"; kh.setAttribute("aria-hidden", "true");
+        kh.textContent = keyHints[move] || "";
+        btn.appendChild(kh);
         var icon = document.createElement("span");
         icon.textContent = icons[move];
         btn.appendChild(icon);
@@ -12737,9 +12818,11 @@ document.addEventListener("click", function(e){
     var tagR = el("ptagR");
     if (tagR){ tagR.textContent = "2P"; tagR.classList.remove("cpu"); }
     var hint = el("tapHint");
-    if (hint) hint.textContent = isHost
+    if (hint) hint.textContent = (isHost
       ? "🌐 ONLINE · Você é o Jogador 1 (esquerda) · só os seus controles na sua tela!"
-      : "🌐 ONLINE · Você é o Jogador 2 (direita) · só os seus controles na sua tela!";
+      : "🌐 ONLINE · Você é o Jogador 2 (direita) · só os seus controles na sua tela!") +
+      ((window.HF_isPC && window.HF_isPC())
+        ? " · ⌨ WASD/setas · 1–4 habilidades · E/F/G/P · clique soco" : "");
     var vs = el("vsStage");
     if (vs) vs.textContent = "Mapa: " + MAP_NAMES[selectedMap] +
       " · 🌐 Multiplayer Online · sala " + roomCode;
