@@ -2721,6 +2721,60 @@
     #shop .icon-card img{flex:1 1 0;height:auto;min-height:0;aspect-ratio:auto}
     #shop .icon-card h2{font-size:12px;margin:5px 0 0;text-align:center}
   }
+
+  /* ===== v7: LOJA ROLANDO DE VERDADE NO DEDO =====
+     O que travava: no celular em pé o palco inteiro é girado
+     (rotate 90deg), então a grade "pra baixo" fica de lado na
+     tela física e a rolagem nativa do navegador não seguia o
+     arrasto que a criança fazia; deitado, o gesto também se
+     perdia entre o palco rolável de fora e a grade de dentro.
+     Agora quem rola a grade é o próprio jogo (arrasto no JS,
+     valendo deitado e em pé, em qualquer direção do dedo),
+     com setinhas visíveis de reserva e roda do mouse no PC.
+     Loja leve, preços e celular sem número: iguais à v6. */
+  body.shop-open{overscroll-behavior:none}
+  body.shop-open .wrap{overflow:hidden}   /* só a grade rola, não o palco */
+  #shop .shop-grid,#shop .icon-grid{
+    overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+    scrollbar-color:#ffd23e rgba(21,10,38,.6);
+    touch-action:none;              /* o arrasto é nosso: ninguém rouba o gesto */
+    cursor:grab;-webkit-user-select:none;user-select:none}
+  #shop .shop-grid::-webkit-scrollbar,#shop .icon-grid::-webkit-scrollbar{width:8px}
+  #shop .shop-grid::-webkit-scrollbar-thumb,#shop .icon-grid::-webkit-scrollbar-thumb{
+    background:#ffd23e;border-radius:99px}
+  #shop .shop-grid::-webkit-scrollbar-track,#shop .icon-grid::-webkit-scrollbar-track{
+    background:rgba(21,10,38,.6);border-radius:99px}
+  /* card, botão e desenho não capturam o gesto de arrastar */
+  #shop .shop-grid *,#shop .icon-grid *{touch-action:none}
+  #shop .shop-card img,#shop .icon-card img{
+    -webkit-user-drag:none;user-drag:none;pointer-events:none}
+  #shop .shop-grid.dragging,#shop .icon-grid.dragging{cursor:grabbing}
+  #shop .shop-grid:focus-visible,#shop .icon-grid:focus-visible{
+    outline:3px solid #ffd23e;outline-offset:2px}
+  /* rodapé da loja: Voltar + setinhas de rolar (reserva visível) */
+  .shop-foot{flex:none;display:flex;align-items:center;justify-content:center;
+    gap:10px;flex-wrap:wrap;margin-top:8px}
+  .shop-foot #shopBackBtn{margin-top:0}
+  .shop-scroll-btn{min-height:48px;padding:10px 20px;border-radius:999px;
+    border:3px solid #ffd23e;background:linear-gradient(180deg,#ff7a1a,#e8002d);
+    color:#fff;font-weight:900;font-size:16px;line-height:1.2;
+    box-shadow:0 5px 0 #6e0016;touch-action:manipulation}
+  .shop-scroll-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #6e0016}
+  .shop-scroll-btn:disabled{opacity:.38;box-shadow:none}
+  .shop-scroll-btn[hidden]{display:none}
+  @media(orientation:landscape) and (max-height:620px),
+         (orientation:portrait) and (max-width:900px){
+    #shop{height:100%;min-height:0}
+    #shop .shop-grid,#shop .icon-grid{flex:1 1 auto;min-height:0}
+    /* sem content-visibility: altura da grade sempre certa ao rolar */
+    #shop .shop-card,#shop .icon-card{content-visibility:visible}
+    .shop-foot{margin-top:6px;gap:8px}
+    .shop-scroll-btn{min-height:40px;padding:7px 16px;font-size:14.5px;border-width:2px}
+    /* aviso de arrastar inteiro à vista (sem cortar no fim da linha) */
+    #shop .subtitle{white-space:normal;overflow:visible;text-overflow:clip;
+      line-height:1.35}
+  }
 </style>
 </head>
 <body>
@@ -2740,7 +2794,7 @@
   <section id="homeMenu">
     <h1 class="title home-title logo" aria-label="Heitor Fighters"><span class="logo-main">HEITOR</span><span class="logo-slash" aria-hidden="true">/</span><span class="logo-sub">FIGHTERS</span></h1>
     <p class="subtitle tagline">Heitor Universe · 15 Lutadores · 4 Arenas</p>
-    <p class="v2-badge" role="status">🛍 LOJA LEVE v6 ✨<small>personagem grandão na prévia · abre rapidinho · celular sem número de tecla 📱</small></p>
+    <p class="v2-badge" role="status">🛍 LOJA QUE ROLA v7 ✨<small>arrasta pra baixo pra ver todos os lutadores · loja leve · celular sem número de tecla 📱</small>
     <p class="press-start">Selecione um modo de jogo</p>
     <div class="player-row">
       <div class="player-badge" id="playerBadge">
@@ -2845,11 +2899,15 @@
       <button class="shop-tab sel" id="tabSkins" role="tab" aria-selected="true">Skins</button>
       <button class="shop-tab" id="tabIcons" role="tab" aria-selected="false">Ícones de Jogador<span class="new-badge">NOVO</span></button>
     </div>
-    <p class="subtitle" id="shopSubtitle">Saldo: <b id="shopCoins">1700</b> moedas · cada skin custa <b>50 moedas</b> · comprou uma vez, é sua pra sempre · ganhou a batalha, <b>+50 moedas</b>! 🪙</p>
+    <p class="subtitle" id="shopSubtitle">Saldo: <b id="shopCoins">1700</b> moedas · cada skin custa <b>50 moedas</b> · comprou uma vez, é sua pra sempre · ganhou a batalha, <b>+50 moedas</b>! 🪙 · <b>arrasta a grade pra ver todos os lutadores</b> 👆👇</p>
     <p class="shop-msg" id="shopMsg" aria-live="polite"></p>
-    <div class="shop-grid" id="shopGrid"></div>
-    <div class="icon-grid" id="iconGrid" style="display:none"></div>
-    <button class="back-btn" id="shopBackBtn">⬅ Voltar</button>
+    <div class="shop-grid" id="shopGrid" tabindex="0" aria-label="Lutadores da loja: arrasta pra baixo pra ver todos"></div>
+    <div class="icon-grid" id="iconGrid" style="display:none" tabindex="0" aria-label="Ícones da loja: arrasta pra baixo pra ver todos"></div>
+    <div class="shop-foot">
+      <button class="back-btn" id="shopBackBtn">⬅ Voltar</button>
+      <button class="shop-scroll-btn" id="shopUpBtn" type="button" aria-label="Rolar a loja pra cima, voltar pros primeiros lutadores">▲ Subir</button>
+      <button class="shop-scroll-btn" id="shopDownBtn" type="button" aria-label="Rolar a loja pra baixo, ver os outros lutadores">▼ Ver mais lutadores</button>
+    </div>
   </section>
 
   <!-- ESCOLHA DE PERSONAGEM / INIMIGO / MAPA -->
@@ -2857,7 +2915,7 @@
     <h1 class="title logo" aria-label="Heitor Fighters"><span class="logo-main">HEITOR</span><span class="logo-slash" aria-hidden="true">/</span><span class="logo-sub">FIGHTERS</span></h1>
     <p class="mode-banner" id="modeBanner">MODO TREINO — o inimigo fica parado, sem atacar. Vida e energia recarregam sozinhas.</p>
     <p class="subtitle tagline">Heitor Universe · 15 Lutadores · 4 Arenas</p>
-    <p class="v2-badge" role="status">🛍 LOJA LEVE v6 ✨</p>
+    <p class="v2-badge" role="status">🛍 LOJA QUE ROLA v7 ✨</p>
     <p class="rotate-hint">Experiência em tela cheia, na horizontal</p>
     <div class="step active" id="step1">
     <div class="pick-label" id="pick1">Escolha seu lutador</div>
@@ -6076,7 +6134,7 @@ function beginRound(){
       fighterLabel(A) + " espera no retratinho: toca nele pra ajuda rapidinha, e se você cair ele entra e você controla ele!";
   } else if (roundNum === 1){
     var kitP = v2Kit(P), mvP = v2Moves(P), spP = v2Specials(P);
-    $("msg").textContent = "✨ v6! " +
+    $("msg").textContent = "✨ v7! " +
       (P.c.id === "heitor" ? "🐯 Heitor original: tigre bonitão e serpente bonitona! " :
        (P.c.id === "sukuna" || P.c.id === "heitorx") ? "📖 Golpes originais do mangá de volta! " : "") +
       "Você é o " + fighterLabel(P) +
@@ -6665,9 +6723,10 @@ function setShopPage(page){
   $("shopGrid").style.display = icons ? "none" : "";
   $("iconGrid").style.display = icons ? "" : "none";
   $("shopSubtitle").innerHTML = icons
-    ? "Saldo: <b id=\"shopCoins\">" + coins + "</b> moedas · cada ícone custa <b>30 moedas</b> · o equipado aparece no menu inicial"
-    : "Saldo: <b id=\"shopCoins\">" + coins + "</b> moedas · cada skin custa <b>50 moedas</b> · comprou uma vez, é sua pra sempre · ganhou a batalha, <b>+50 moedas</b>! 🪙";
+    ? "Saldo: <b id=\"shopCoins\">" + coins + "</b> moedas · cada ícone custa <b>30 moedas</b> · o equipado aparece no menu inicial · <b>arrasta a grade pra ver todos</b> 👆👇"
+    : "Saldo: <b id=\"shopCoins\">" + coins + "</b> moedas · cada skin custa <b>50 moedas</b> · comprou uma vez, é sua pra sempre · ganhou a batalha, <b>+50 moedas</b>! 🪙 · <b>arrasta a grade pra ver todos os lutadores</b> 👆👇";
   updateCoins();
+  updateShopScrollBtns();   /* v7: setinhas conforme a pagina aberta */
 }
 $("tabSkins").addEventListener("click", function(){
   beep(880, .12, "square", .06); setShopPage("skins"); buildShop();
@@ -6697,6 +6756,150 @@ $("shopBackBtn").addEventListener("click", function(){
   screen = "home";
   window.scrollTo(0, 0);
 });
+/* ===== v7: LOJA ROLANDO NO ARRASTO (celular deitado E em pé) =====
+   A grade rola arrastando o dedo/mouse por cima dos cards:
+   - deitado: arrasta pra cima = vê os lutadores de baixo,
+     arrasta pra baixo = volta pros primeiros;
+   - em pé (palco girado): vale arrastar de ladinho (pro lado
+     que o conteúdo gira) OU pra cima/baixo na tela física —
+     os dois jeitos rolam a grade até o último lutador e voltam;
+   - arrastar NÃO compra skin: passou de 10px vira rolagem e o
+     clique do fim do arrasto é cancelado (toque rapidinho
+     continua comprando/equipando normal);
+   - setinhas ▲ Subir / ▼ Ver mais lutadores de reserva, e no
+     PC a roda do mouse rola a grade (overflow nativo). */
+function shopActiveGrid(){
+  return shopPage === "icons" ? $("iconGrid") : $("shopGrid");
+}
+var shopBtnsRaf = 0;
+function updateShopScrollBtns(){
+  if (shopBtnsRaf) return;
+  shopBtnsRaf = requestAnimationFrame(function(){
+    shopBtnsRaf = 0;
+    var grid = shopActiveGrid(), up = $("shopUpBtn"), down = $("shopDownBtn");
+    if (!grid || !up || !down) return;
+    var max = grid.scrollHeight - grid.clientHeight;
+    var scrollable = max > 4 && grid.clientHeight > 0;
+    up.hidden = !scrollable;
+    down.hidden = !scrollable;
+    up.disabled = !scrollable || grid.scrollTop <= 2;
+    down.disabled = !scrollable || grid.scrollTop >= max - 2;
+  });
+}
+var shopMomentumStop = null;   /* cancela o embalo atual, se houver */
+function scrollShopBy(dir){
+  if (shopMomentumStop) shopMomentumStop();
+  var grid = shopActiveGrid();
+  if (!grid) return;
+  var step = Math.max(170, Math.round(grid.clientHeight * .85));
+  var reduced = window.matchMedia &&
+    matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try {
+    grid.scrollBy({ top: dir * step, behavior: reduced ? "auto" : "smooth" });
+  } catch (e) { grid.scrollTop += dir * step; }
+  updateShopScrollBtns();
+}
+$("shopUpBtn").addEventListener("click", function(){
+  beep(520, .1, "square", .05); scrollShopBy(-1);
+});
+$("shopDownBtn").addEventListener("click", function(){
+  beep(660, .1, "square", .05); scrollShopBy(1);
+});
+function attachShopDrag(grid){
+  if (!grid) return;
+  var pid = null, startX = 0, startY = 0, startScroll = 0;
+  var dragging = false, rotated = false, mode = "updown";
+  var prevDelta = 0, prevT = 0, vel = 0, suppressUntil = 0, raf = 0;
+  function stopMomentum(){
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    if (shopMomentumStop === stopMomentum) shopMomentumStop = null;
+  }
+  function momentum(v){
+    stopMomentum();
+    if (!v || Math.abs(v) < .08) return;
+    if (window.matchMedia &&
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    shopMomentumStop = stopMomentum;
+    var last = performance.now();
+    function step(now){
+      raf = 0;
+      var dt = Math.min(50, now - last); last = now;
+      var before = grid.scrollTop;
+      grid.scrollTop = before + v * dt;
+      v *= Math.pow(.94, dt / 16.7);
+      if (Math.abs(v) > .02 && grid.scrollTop !== before){
+        raf = requestAnimationFrame(step);
+      } else { stopMomentum(); updateShopScrollBtns(); }
+    }
+    raf = requestAnimationFrame(step);
+  }
+  grid.addEventListener("pointerdown", function(e){
+    if (e.isPrimary === false) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    stopMomentum();
+    pid = e.pointerId;
+    startX = e.clientX; startY = e.clientY;
+    startScroll = grid.scrollTop;
+    dragging = false; vel = 0; prevDelta = 0; prevT = performance.now();
+    rotated = !!(window.matchMedia &&
+      matchMedia("(orientation: portrait) and (max-width: 900px)").matches);
+  });
+  grid.addEventListener("pointermove", function(e){
+    if (pid === null || e.pointerId !== pid) return;
+    var dx = e.clientX - startX, dy = e.clientY - startY;
+    if (!dragging){
+      if (Math.hypot(dx, dy) < 10) return;   /* toque rapidinho: é clique */
+      dragging = true;
+      /* em pé o palco é girado: arrastar de ladinho (dx) rola a
+         grade; arrastar pra cima/baixo na tela física também */
+      mode = (rotated && Math.abs(dx) >= Math.abs(dy)) ? "side" : "updown";
+      grid.classList.add("dragging");
+      try { grid.setPointerCapture(pid); } catch (err) {}
+    }
+    var delta = mode === "side" ? dx : -dy;
+    grid.scrollTop = startScroll + delta;
+    var now = performance.now(), dt = Math.max(1, now - prevT);
+    vel = vel * .65 + ((delta - prevDelta) / dt) * .35;
+    prevDelta = delta; prevT = now;
+    e.preventDefault();
+    updateShopScrollBtns();
+  });
+  function endDrag(e, cancelled){
+    if (pid === null || (e && e.pointerId !== pid)) return;
+    pid = null;
+    grid.classList.remove("dragging");
+    if (!dragging) return;
+    dragging = false;
+    suppressUntil = performance.now() + 400;   /* arrastou: não compra */
+    if (!cancelled) momentum(vel);
+    updateShopScrollBtns();
+  }
+  grid.addEventListener("pointerup", function(e){ endDrag(e, false); });
+  grid.addEventListener("pointercancel", function(e){ endDrag(e, true); });
+  grid.addEventListener("click", function(e){
+    if (performance.now() < suppressUntil){
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
+  grid.addEventListener("dragstart", function(e){ e.preventDefault(); });
+  grid.addEventListener("wheel", function(e){
+    /* roda do mouse/trackpad rola a grade na mão: no palco
+       girado a rolagem nativa da roda também se perdia */
+    if (grid.scrollHeight - grid.clientHeight <= 4) return;
+    e.preventDefault();
+    stopMomentum();
+    var unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? grid.clientHeight : 1;
+    var d = (e.deltaY || e.deltaX || 0) * unit;
+    grid.scrollTop += d;
+    updateShopScrollBtns();
+  }, { passive: false });
+  grid.addEventListener("scroll", updateShopScrollBtns, { passive: true });
+}
+attachShopDrag($("shopGrid"));
+attachShopDrag($("iconGrid"));
+window.addEventListener("resize", updateShopScrollBtns);
+updateShopScrollBtns();
 $("backHomeBtn").addEventListener("click", function(){ beep(392, .1, "square", .05); goHome(); });
 $("trainingExit").addEventListener("click", function(){ beep(440, .12, "square", .06); goHome(); });
 $("exitFightBtn").addEventListener("pointerdown", function(e){ e.stopPropagation(); });
