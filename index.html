@@ -2722,6 +2722,12 @@
     #shop .icon-card h2{font-size:12px;margin:5px 0 0;text-align:center}
   }
 
+  /* ===== v8 SEM TRAVAR: no celular o "piscar" dos botoes/barras
+     prontos usa opacity (placa de video) em vez de filter
+     brightness, que repintava o elemento a cada quadro ===== */
+  @media(hover:none),(pointer:coarse){
+    @keyframes pulse{from{opacity:.82}to{opacity:1}}
+  }
   /* ===== v7: LOJA ROLANDO DE VERDADE NO DEDO =====
      O que travava: no celular em pé o palco inteiro é girado
      (rotate 90deg), então a grade "pra baixo" fica de lado na
@@ -2794,7 +2800,7 @@
   <section id="homeMenu">
     <h1 class="title home-title logo" aria-label="Heitor Fighters"><span class="logo-main">HEITOR</span><span class="logo-slash" aria-hidden="true">/</span><span class="logo-sub">FIGHTERS</span></h1>
     <p class="subtitle tagline">Heitor Universe · 15 Lutadores · 4 Arenas</p>
-    <p class="v2-badge" role="status">🛍 LOJA QUE ROLA v7 ✨<small>arrasta pra baixo pra ver todos os lutadores · loja leve · celular sem número de tecla 📱</small>
+    <p class="v2-badge" role="status">⚡ SEM TRAVAR v8 ✨<small>luta leve e lisinha no celular · arrasta a loja pra baixo · celular sem número de tecla 📱</small>
     <p class="press-start">Selecione um modo de jogo</p>
     <div class="player-row">
       <div class="player-badge" id="playerBadge">
@@ -2915,7 +2921,7 @@
     <h1 class="title logo" aria-label="Heitor Fighters"><span class="logo-main">HEITOR</span><span class="logo-slash" aria-hidden="true">/</span><span class="logo-sub">FIGHTERS</span></h1>
     <p class="mode-banner" id="modeBanner">MODO TREINO — o inimigo fica parado, sem atacar. Vida e energia recarregam sozinhas.</p>
     <p class="subtitle tagline">Heitor Universe · 15 Lutadores · 4 Arenas</p>
-    <p class="v2-badge" role="status">🛍 LOJA QUE ROLA v7 ✨</p>
+    <p class="v2-badge" role="status">⚡ SEM TRAVAR v8 ✨</p>
     <p class="rotate-hint">Experiência em tela cheia, na horizontal</p>
     <div class="step active" id="step1">
     <div class="pick-label" id="pick1">Escolha seu lutador</div>
@@ -4706,6 +4712,38 @@ var W = 960, H = 540, FLOOR = 468;
 var GROUND_Y = FLOOR + 6;
 var FIGHTER_SCALE = 0.95; /* lutadores mais baixinhos ainda: sobra mais arena na tela deitada */
 var cv = document.getElementById("cv"), ctx = cv.getContext("2d", { alpha: false, desynchronized: true });
+/* ===== v8 SEM TRAVAR (celular, ex. moto g35) =====
+   No toque a luta desenha em 640x360 internos (antes 768x432:
+   31% menos pixels por quadro; pixel art ampliada, mesmo visual)
+   e, se o aparelho ainda penar, a resolucao interna desce
+   sozinha em degraus ate 480x270 — e volta a subir se sobrar
+   folego. No PC nada muda: 768x432 fixo. */
+var IS_TOUCH = !window.HF_IS_PC;
+var RENDER_STEPS = IS_TOUCH ? [.6667, .5833, .5] : [.8];
+var renderStep = 0, RENDER_SCALE = RENDER_STEPS[0];
+var SHADOW_K = IS_TOUCH ? 0 : 1;   /* shadowBlur e o efeito mais caro do canvas no celular */
+var PARTICLE_CAP = IS_TOUCH ? 42 : 72;
+function applyRenderScale(){
+  RENDER_SCALE = RENDER_STEPS[renderStep];
+  cv.width = Math.round(W * RENDER_SCALE);
+  cv.height = Math.round(H * RENDER_SCALE);
+}
+applyRenderScale();
+var perfFrames = 0, perfTime = 0, perfGood = 0;
+window.__hfPerf = { scale: RENDER_SCALE, fps: 0, touch: IS_TOUCH };
+function perfTick(rawDt){
+  if (!IS_TOUCH || rawDt <= 0 || rawDt > .1) return;
+  perfFrames++; perfTime += rawDt;
+  if (perfFrames < 90) return;
+  var avg = perfTime / perfFrames * 1000;
+  window.__hfPerf = { scale: RENDER_SCALE, fps: Math.round(1000 / avg), touch: true };
+  perfFrames = 0; perfTime = 0;
+  if (avg > 20 && renderStep < RENDER_STEPS.length - 1){
+    renderStep++; perfGood = 0; applyRenderScale();
+  } else if (avg < 11.5 && renderStep > 0){
+    if (++perfGood >= 3){ renderStep--; perfGood = 0; applyRenderScale(); }
+  } else perfGood = 0;
+}
 var P = null, C = null;              // jogador (esquerda) e computador (direita)
 var A = null, B = null;              // 2 VS 2 REVEZAMENTO: quem espera fora da arena (seu parceiro / inimigo 2)
 var fighters = [];                   /* lutadores NA arena: sempre 2 (um de cada equipe) */
@@ -6134,7 +6172,7 @@ function beginRound(){
       fighterLabel(A) + " espera no retratinho: toca nele pra ajuda rapidinha, e se você cair ele entra e você controla ele!";
   } else if (roundNum === 1){
     var kitP = v2Kit(P), mvP = v2Moves(P), spP = v2Specials(P);
-    $("msg").textContent = "✨ v7! " +
+    $("msg").textContent = "✨ v8 sem travar! " +
       (P.c.id === "heitor" ? "🐯 Heitor original: tigre bonitão e serpente bonitona! " :
        (P.c.id === "sukuna" || P.c.id === "heitorx") ? "📖 Golpes originais do mangá de volta! " : "") +
       "Você é o " + fighterLabel(P) +
@@ -6995,15 +7033,17 @@ function hideBanner(){ clearTimeout(bannerTimer); $("banner").style.display = "n
 function dist(a, b){ return Math.abs(a.x - b.x); }
 
 function burst(x, y, color, n, speed){
+  if (IS_TOUCH) n = Math.max(2, Math.round(n * .55));
   for (var i = 0; i < n; i++){
     var a = Math.random() * Math.PI * 2, s = (0.3 + Math.random()) * speed;
     particles.push({x:x, y:y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 60, life:.45+Math.random()*.3, t:0, color:color, r:2+Math.random()*4});
   }
-  if (particles.length > 72) particles.splice(0, particles.length - 72);
+  if (particles.length > PARTICLE_CAP) particles.splice(0, particles.length - PARTICLE_CAP);
 }
 /* FAÍSCAS do impacto: risquinhos rápidos voando do ponto onde o
    golpe pegou, mais pra direção do empurrão (igual Street Fighter) */
 function sparks(x, y, dir, n, power, colors){
+  if (IS_TOUCH) n = Math.max(2, Math.round(n * .55));
   for (var i = 0; i < n; i++){
     var a = (Math.random() - .5) * 2.1 + (dir > 0 ? 0 : Math.PI);
     var sp = (0.45 + Math.random() * .9) * power;
@@ -7011,7 +7051,7 @@ function sparks(x, y, dir, n, power, colors){
       life:.16 + Math.random()*.16, t:0, grav:.25, shape:"spark",
       color:colors[i % colors.length], r:2 + Math.random()*2.2});
   }
-  if (particles.length > 72) particles.splice(0, particles.length - 72);
+  if (particles.length > PARTICLE_CAP) particles.splice(0, particles.length - PARTICLE_CAP);
 }
 /* ANEL de impacto: circulozinho que abre rápido onde o golpe pegou */
 function impactRing(x, y, color, big){
@@ -8350,6 +8390,12 @@ CHAR_IDS.forEach(function(id){
 var SKILL_ARROW = { fwd:"▶", back:"◀", up:"▲", down:"▼" };
 function updateSkillLabels(){
   if (!P) return;
+  /* v8: rotulos so mudam com o lutador, o especial aceso ou a
+     transformacao; antes o botao de soco era reconstruido via
+     innerHTML 20x por segundo, repintando o HUD sem parar */
+  var lblKey = P.c.id + "|" + (specialArmed ? 1 : 0) + "|" + (P.transformT > 0 ? 1 : 0);
+  if (updateSkillLabels._key === lblKey) return;
+  updateSkillLabels._key = lblKey;
   var bp = $("btnPunch");   /* Campos luta com as pernas: o botao vira CHUTE */
   if (bp) bp.innerHTML = "<span class=\"key-hint\" aria-hidden=\"true\">🖱</span>" +
     (P.c.id === "campos" ? "🦶<small>Chute</small>" : "👊<small>Soco</small>");
@@ -9669,14 +9715,20 @@ function drawStage(t, mapId){
   mapId = mapId || selectedMap;
   if (!stageCache){
     stageCache = document.createElement("canvas");
-    stageCache.width = W * .7; stageCache.height = H * .7;   /* pixel art: 0.7 do tamanho, mesmo visual */
+    /* v8: no celular o cache do cenario e 0.5 (480x270) e so
+       redesenha a cada 0.9s (antes 0.7 a cada 0.34s: centenas de
+       retangulos e gradientes de uma vez = a engasgada periodica).
+       A vida do mapa (chuva, petalas, brasas) continua por quadro. */
+    var stageK = IS_TOUCH ? .5 : .7;
+    stageCache.width = W * stageK; stageCache.height = H * stageK;
+    stageCache._k = stageK;
   }
   if ((specialFx || domainClash) && stageCacheMap === mapId){
     stageCacheT = t;   /* expansao ativa: cenario coberto, nao redesenha */
-  } else if (stageCacheMap !== mapId || t - stageCacheT > .34 || t < stageCacheT){
+  } else if (stageCacheMap !== mapId || t - stageCacheT > (IS_TOUCH ? .9 : .34) || t < stageCacheT){
     stageCacheMap = mapId; stageCacheT = t;
     var g = stageCache.getContext("2d");
-    g.setTransform(.7, 0, 0, .7, 0, 0);
+    g.setTransform(stageCache._k, 0, 0, stageCache._k, 0, 0);
     g.globalAlpha = 1; g.filter = "none"; g.shadowBlur = 0;
     g.imageSmoothingEnabled = false;
     MAP_DRAW[mapId](g, t);
@@ -9733,11 +9785,21 @@ function drawGlow(key, stops, cx, cy, rx, ry, alpha){
   ctx.restore();
 }
 /* desenhos dos efeitos proprios do Heitor Universe */
+function hexGlowStops(color){
+  var m = /^#([0-9a-f]{6})$/i.exec(color || "");
+  if (!m) return [[0, "rgba(255,210,62,.5)"], [1, "rgba(255,210,62,0)"]];
+  var v = parseInt(m[1], 16), r = v >> 16 & 255, g = v >> 8 & 255, b = v & 255;
+  return [[0, "rgba(" + r + "," + g + "," + b + ",.55)"],
+          [1, "rgba(" + r + "," + g + "," + b + ",0)"]];
+}
 function drawNovoShape(shape, x, y, dir, color, scale, t, p){
   var s = scale || 1;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(dir || 1, 1);
+  /* v8: no celular o brilho do golpe e um sprite radial em cache
+     (colado, baratinho) em vez de shadowBlur desenhado por quadro */
+  if (IS_TOUCH) drawGlow("fx:" + color, hexGlowStops(color), 0, 0, 105 * s, 105 * s, .85);
   ctx.globalAlpha = Math.max(.12, Math.sin(Math.min(1, p == null ? .5 : p) * Math.PI));
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   if (shape === "doorSpin"){
@@ -9764,7 +9826,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     for (var i = -1; i <= 1; i++){
       ctx.strokeStyle = i === 0 ? "#ffffff" : color;
       ctx.lineWidth = (i === 0 ? 13 : 19) * s;
-      ctx.shadowColor = color; ctx.shadowBlur = 22 * s;
+      ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (22 * s);
       ctx.beginPath();
       ctx.moveTo(-78 * s, (i * 58 - 72) * s);
       ctx.quadraticCurveTo(28 * s, (i * 58 - 18) * s, 86 * s, (i * 58 + 66) * s);
@@ -9772,7 +9834,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     }
   } else if (shape === "shadowHand"){
     ctx.fillStyle = "rgba(18,8,38,.94)";
-    ctx.shadowColor = color; ctx.shadowBlur = 24 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (24 * s);
     ctx.beginPath(); ctx.ellipse(0, 34 * s, 48 * s, 58 * s, 0, 0, 7); ctx.fill();
     [-42, -15, 13, 40].forEach(function(off, i){
       ctx.save(); ctx.translate(off * s, -18 * s); ctx.rotate((i - 1.5) * .22);
@@ -9782,7 +9844,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.strokeStyle = color; ctx.lineWidth = 4 * s;
     ctx.beginPath(); ctx.ellipse(0, 34 * s, 48 * s, 58 * s, 0, 0, 7); ctx.stroke();
   } else if (shape === "comet"){
-    ctx.shadowColor = color; ctx.shadowBlur = 34 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (34 * s);
     if (shape === "comet"){
       var grad = ctx.createLinearGradient(-190 * s, 40 * s, 30 * s, 0);
       grad.addColorStop(0, "rgba(255,176,62,0)");
@@ -9801,7 +9863,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 4 * s;
     ctx.beginPath(); ctx.arc(0, 0, (58 + Math.sin(t * 16) * 5) * s, t * 5, t * 5 + 4.2); ctx.stroke();
   } else if (shape === "treinoRing"){
-    ctx.shadowColor = color; ctx.shadowBlur = 26 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (26 * s);
     for (var ri = 0; ri < 3; ri++){
       ctx.strokeStyle = ri === 1 ? "#ffffff" : color;
       ctx.lineWidth = (ri === 1 ? 7 : 11) * s;
@@ -9826,7 +9888,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     var pg = ctx.createLinearGradient(0, 0, 0, -ph);
     pg.addColorStop(0, color); pg.addColorStop(.65, color);
     pg.addColorStop(1, "rgba(255,255,255,.08)");
-    ctx.fillStyle = pg; ctx.shadowColor = color; ctx.shadowBlur = 34 * s;
+    ctx.fillStyle = pg; ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (34 * s);
     ctx.beginPath();
     ctx.moveTo(-48 * s, 0);
     ctx.quadraticCurveTo(-58 * s, -ph * .55, -18 * s, -ph);
@@ -9846,7 +9908,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
       ctx.fill();
     }
   } else if (shape === "plush"){
-    ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 18 * s;
+    ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (18 * s);
     ctx.beginPath(); ctx.arc(-42 * s, -52 * s, 24 * s, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(42 * s, -52 * s, 24 * s, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.ellipse(0, 28 * s, 52 * s, 58 * s, 0, 0, 7); ctx.fill();
@@ -9865,7 +9927,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.beginPath(); ctx.moveTo(44 * s, 4 * s); ctx.lineTo(76 * s, 42 * s); ctx.stroke();
   } else if (shape === "flame"){
     ctx.rotate(Math.sin(t * 12) * .1);
-    ctx.shadowColor = color; ctx.shadowBlur = 30 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (30 * s);
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.moveTo(0, -78 * s);
@@ -9881,7 +9943,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.bezierCurveTo(-24 * s, -2 * s, -10 * s, -18 * s, 0, -34 * s);
     ctx.fill();
   } else if (shape === "star"){
-    ctx.rotate(t * 7); ctx.shadowColor = color; ctx.shadowBlur = 26 * s;
+    ctx.rotate(t * 7); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (26 * s);
     ctx.fillStyle = color; ctx.beginPath();
     for (var si2 = 0; si2 < 10; si2++){
       var sa = si2 * Math.PI / 5 - Math.PI / 2, sr = (si2 % 2 ? 30 : 68) * s;
@@ -9891,14 +9953,14 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, 0, 15 * s, 0, 7); ctx.fill();
   } else if (shape === "vortex"){
-    ctx.rotate(t * 9); ctx.shadowColor = color; ctx.shadowBlur = 24 * s;
+    ctx.rotate(t * 9); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (24 * s);
     for (var vi = 0; vi < 3; vi++){
       ctx.strokeStyle = vi === 1 ? "#ffffff" : color; ctx.lineWidth = (15 - vi * 3) * s;
       ctx.beginPath(); ctx.arc(0, 0, (62 - vi * 17) * s, vi * 2.1, vi * 2.1 + 4.2); ctx.stroke();
     }
     ctx.fillStyle = "#12060f"; ctx.beginPath(); ctx.arc(0, 0, 17 * s, 0, 7); ctx.fill();
   } else if (shape === "wave"){
-    ctx.shadowColor = color; ctx.shadowBlur = 22 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (22 * s);
     ctx.strokeStyle = color; ctx.lineWidth = 26 * s;
     ctx.beginPath(); ctx.moveTo(-78 * s, 22 * s);
     ctx.bezierCurveTo(-40 * s, -52 * s, 30 * s, -58 * s, 66 * s, -6 * s);
@@ -9908,7 +9970,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.bezierCurveTo(-34 * s, -40 * s, 26 * s, -46 * s, 58 * s, -8 * s); ctx.stroke();
   } else if (shape === "bat"){
     var flap = Math.sin(t * 22) * 34 * s;
-    ctx.shadowColor = color; ctx.shadowBlur = 20 * s; ctx.fillStyle = color;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (20 * s); ctx.fillStyle = color;
     ctx.beginPath(); ctx.ellipse(0, 6 * s, 24 * s, 30 * s, 0, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-16 * s, -4 * s);
     ctx.quadraticCurveTo(-66 * s, -44 * s - flap, -88 * s, -6 * s - flap);
@@ -9925,7 +9987,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.moveTo(-10 * s, 12 * s); ctx.lineTo(-4 * s, 26 * s); ctx.lineTo(0, 12 * s);
     ctx.lineTo(5 * s, 26 * s); ctx.lineTo(10 * s, 12 * s); ctx.closePath(); ctx.fill();
   } else if (shape === "fang"){
-    ctx.shadowColor = color; ctx.shadowBlur = 22 * s; ctx.fillStyle = color;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (22 * s); ctx.fillStyle = color;
     [-34, 34].forEach(function(fx){
       ctx.beginPath(); ctx.moveTo((fx - 24) * s, -62 * s);
       ctx.quadraticCurveTo(fx * s, 10 * s, fx * s, 74 * s);
@@ -9934,7 +9996,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     });
     ctx.fillStyle = "rgba(255,0,76,.85)"; ctx.fillRect(-72 * s, -78 * s, 144 * s, 24 * s);
   } else if (shape === "moon"){
-    ctx.rotate(Math.sin(t * 3) * .18); ctx.shadowColor = color; ctx.shadowBlur = 34 * s;
+    ctx.rotate(Math.sin(t * 3) * .18); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (34 * s);
     ctx.fillStyle = color; ctx.beginPath();
     ctx.arc(0, 0, 66 * s, 0, 7); ctx.arc(34 * s, -16 * s, 54 * s, 0, 7, true);
     ctx.fill("evenodd");
@@ -9942,7 +10004,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.beginPath(); ctx.moveTo(-46 * s, -30 * s); ctx.lineTo(-18 * s, -4 * s);
     ctx.lineTo(-40 * s, 22 * s); ctx.stroke();
   } else if (shape === "flask"){
-    ctx.rotate(Math.sin(t * 10) * .3); ctx.shadowColor = color; ctx.shadowBlur = 24 * s;
+    ctx.rotate(Math.sin(t * 10) * .3); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (24 * s);
     ctx.fillStyle = "rgba(220,255,235,.92)";
     ctx.beginPath(); ctx.arc(0, 26 * s, 48 * s, 0, 7); ctx.fill();
     ctx.fillRect(-15 * s, -66 * s, 30 * s, 52 * s);
@@ -9954,7 +10016,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
       ctx.beginPath(); ctx.arc(b[0] * s, b[1] * s, b[2] * s, 0, 7); ctx.fill();
     });
   } else if (shape === "bubble"){
-    ctx.shadowColor = color; ctx.shadowBlur = 18 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (18 * s);
     ctx.strokeStyle = color; ctx.lineWidth = 7 * s;
     ctx.beginPath(); ctx.arc(0, 0, 52 * s, 0, 7); ctx.stroke();
     ctx.fillStyle = "rgba(57,255,106,.28)";
@@ -9963,7 +10025,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.beginPath(); ctx.arc(0, 0, 38 * s, -2.4, -1.2); ctx.stroke();
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(14 * s, 18 * s, 9 * s, 0, 7); ctx.fill();
   } else if (shape === "prism"){
-    ctx.rotate(t * 5); ctx.shadowColor = color; ctx.shadowBlur = 26 * s;
+    ctx.rotate(t * 5); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (26 * s);
     ctx.fillStyle = "rgba(255,255,255,.94)"; ctx.strokeStyle = color; ctx.lineWidth = 6 * s;
     ctx.beginPath(); ctx.moveTo(0, -68 * s); ctx.lineTo(60 * s, 48 * s);
     ctx.lineTo(-60 * s, 48 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -9973,7 +10035,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
       ctx.lineTo((58 + i * 4) * s, (-38 + i * 15) * s); ctx.stroke();
     });
   } else if (shape === "ribbon"){
-    ctx.shadowColor = color; ctx.shadowBlur = 20 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (20 * s);
     ["#ff5a8a", "#ffd23e", "#35c4ff"].forEach(function(cor, i){
       ctx.strokeStyle = cor; ctx.lineWidth = 15 * s;
       ctx.beginPath(); ctx.moveTo(-84 * s, (i - 1) * 26 * s);
@@ -9981,7 +10043,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
       ctx.stroke();
     });
   } else if (shape === "crystal"){
-    ctx.shadowColor = color; ctx.shadowBlur = 24 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (24 * s);
     [[-46, 58, .8], [0, 92, 1.15], [48, 64, .9]].forEach(function(c, i){
       ctx.fillStyle = i === 1 ? color : "rgba(255,255,255,.92)";
       ctx.strokeStyle = color; ctx.lineWidth = 4 * s;
@@ -9990,7 +10052,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
       ctx.lineTo((c[0] + 24) * s, 62 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
     });
   } else if (shape === "mirror"){
-    ctx.rotate(Math.sin(t * 8) * .22); ctx.shadowColor = color; ctx.shadowBlur = 24 * s;
+    ctx.rotate(Math.sin(t * 8) * .22); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (24 * s);
     ctx.fillStyle = "#1a0a2e"; ctx.strokeStyle = color; ctx.lineWidth = 8 * s;
     ctx.beginPath(); ctx.ellipse(0, -8 * s, 46 * s, 62 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 5 * s;
@@ -9999,7 +10061,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.moveTo(4 * s, -6 * s); ctx.lineTo(26 * s, -40 * s); ctx.stroke();
     ctx.fillStyle = color; ctx.fillRect(-8 * s, 50 * s, 16 * s, 34 * s);
   } else if (shape === "sun"){
-    ctx.rotate(t * 2.2); ctx.shadowColor = color; ctx.shadowBlur = 36 * s;
+    ctx.rotate(t * 2.2); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (36 * s);
     ctx.fillStyle = color;
     for (var ri = 0; ri < 12; ri++){
       ctx.rotate(Math.PI / 6); ctx.beginPath();
@@ -10014,7 +10076,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.beginPath(); ctx.arc(0, 8 * s, 22 * s, .3, Math.PI - .3); ctx.stroke();
   } else if (shape === "butterfly"){
     var wf = Math.abs(Math.sin(t * 16)) * .7 + .3;
-    ctx.shadowColor = color; ctx.shadowBlur = 20 * s; ctx.fillStyle = color;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (20 * s); ctx.fillStyle = color;
     ctx.save(); ctx.scale(wf, 1);
     ctx.beginPath(); ctx.ellipse(-38 * s, -26 * s, 40 * s, 28 * s, -.6, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.ellipse(38 * s, -26 * s, 40 * s, 28 * s, .6, 0, 7); ctx.fill();
@@ -10023,7 +10085,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.restore();
     ctx.fillStyle = "#2a1608"; ctx.beginPath(); ctx.ellipse(0, 0, 10 * s, 42 * s, 0, 0, 7); ctx.fill();
   } else if (shape === "leaf"){
-    ctx.rotate(t * 6); ctx.shadowColor = color; ctx.shadowBlur = 18 * s;
+    ctx.rotate(t * 6); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (18 * s);
     ctx.fillStyle = color; ctx.beginPath();
     ctx.moveTo(0, -72 * s);
     ctx.bezierCurveTo(58 * s, -30 * s, 58 * s, 44 * s, 0, 72 * s);
@@ -10031,7 +10093,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.lineWidth = 6 * s;
     ctx.beginPath(); ctx.moveTo(0, -64 * s); ctx.lineTo(0, 64 * s); ctx.stroke();
   } else if (shape === "acorn"){
-    ctx.rotate(Math.sin(t * 9) * .4); ctx.shadowColor = color; ctx.shadowBlur = 16 * s;
+    ctx.rotate(Math.sin(t * 9) * .4); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (16 * s);
     ctx.fillStyle = "#c98d4b"; ctx.beginPath();
     ctx.ellipse(0, 18 * s, 40 * s, 52 * s, 0, 0, 7); ctx.fill();
     ctx.fillStyle = "#5b3a1a"; ctx.beginPath();
@@ -10039,14 +10101,14 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.strokeStyle = "#5b3a1a"; ctx.lineWidth = 8 * s;
     ctx.beginPath(); ctx.moveTo(0, -48 * s); ctx.quadraticCurveTo(14 * s, -72 * s, 30 * s, -76 * s); ctx.stroke();
   } else if (shape === "shard"){
-    ctx.rotate(t * 11); ctx.shadowColor = color; ctx.shadowBlur = 20 * s;
+    ctx.rotate(t * 11); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (20 * s);
     ctx.fillStyle = color;
     [[0, 0, 62], [-52, 30, 34], [54, 34, 38], [8, -58, 30]].forEach(function(q){
       ctx.fillRect((q[0] - q[2] / 2) * s, (q[1] - q[2] / 2) * s, q[2] * s, q[2] * .72 * s);
     });
     ctx.fillStyle = "#ffffff"; ctx.fillRect(-14 * s, -14 * s, 28 * s, 20 * s);
   } else if (shape === "key"){
-    ctx.rotate(t * 7); ctx.shadowColor = color; ctx.shadowBlur = 22 * s;
+    ctx.rotate(t * 7); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (22 * s);
     ctx.strokeStyle = color; ctx.lineWidth = 15 * s;
     ctx.beginPath(); ctx.arc(-42 * s, 0, 32 * s, 0, 7); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-12 * s, 0); ctx.lineTo(76 * s, 0); ctx.stroke();
@@ -10055,14 +10117,14 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.beginPath(); ctx.moveTo(74 * s, 0); ctx.lineTo(74 * s, 44 * s); ctx.stroke();
   } else if (shape === "eye"){
     var blink = Math.abs(Math.sin(t * 4)) * .75 + .25;
-    ctx.shadowColor = color; ctx.shadowBlur = 24 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (24 * s);
     ctx.fillStyle = "#ffffff"; ctx.beginPath();
     ctx.ellipse(0, 0, 72 * s, 46 * blink * s, 0, 0, 7); ctx.fill();
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 0, 30 * blink * s, 0, 7); ctx.fill();
     ctx.fillStyle = "#12060f"; ctx.beginPath(); ctx.arc(0, 0, 15 * blink * s, 0, 7); ctx.fill();
     ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(-8 * s, -8 * blink * s, 6 * s, 0, 7); ctx.fill();
   } else if (shape === "gear"){
-    ctx.rotate(t * 6); ctx.shadowColor = color; ctx.shadowBlur = 20 * s;
+    ctx.rotate(t * 6); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (20 * s);
     ctx.fillStyle = color;
     for (var gi2 = 0; gi2 < 8; gi2++){
       ctx.rotate(Math.PI / 4); ctx.fillRect(38 * s, -14 * s, 34 * s, 28 * s);
@@ -10070,7 +10132,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.beginPath(); ctx.arc(0, 0, 52 * s, 0, 7); ctx.fill();
     ctx.fillStyle = "#1a0a2e"; ctx.beginPath(); ctx.arc(0, 0, 24 * s, 0, 7); ctx.fill();
   } else if (shape === "pillow"){
-    ctx.rotate(Math.sin(t * 8) * .25); ctx.shadowColor = color; ctx.shadowBlur = 20 * s;
+    ctx.rotate(Math.sin(t * 8) * .25); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (20 * s);
     ctx.fillStyle = color;
     ctx.beginPath(); ctx.roundRect(-72 * s, -44 * s, 144 * s, 88 * s, 30 * s); ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,.92)";
@@ -10081,7 +10143,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.strokeStyle = "#5b4a8a"; ctx.lineWidth = 5 * s;
     ctx.beginPath(); ctx.arc(0, 16 * s, 16 * s, Math.PI + .4, -.4); ctx.stroke();
   } else if (shape === "clock"){
-    ctx.shadowColor = color; ctx.shadowBlur = 24 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (24 * s);
     ctx.fillStyle = "#ffffff"; ctx.strokeStyle = color; ctx.lineWidth = 12 * s;
     ctx.beginPath(); ctx.arc(0, 0, 62 * s, 0, 7); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = "#1a0a2e"; ctx.lineWidth = 9 * s;
@@ -10091,7 +10153,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.lineTo(Math.cos(-t * 3) * 28 * s, Math.sin(-t * 3) * 28 * s); ctx.stroke();
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 0, 9 * s, 0, 7); ctx.fill();
   } else if (shape === "dumbbell"){
-    ctx.rotate(t * 8); ctx.shadowColor = color; ctx.shadowBlur = 18 * s;
+    ctx.rotate(t * 8); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (18 * s);
     ctx.fillStyle = "#2a2a3a"; ctx.fillRect(-78 * s, -13 * s, 156 * s, 26 * s);
     ctx.fillStyle = color;
     ctx.fillRect(-88 * s, -52 * s, 30 * s, 104 * s);
@@ -10100,7 +10162,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.fillRect(-56 * s, -38 * s, 20 * s, 76 * s);
     ctx.fillRect(36 * s, -38 * s, 20 * s, 76 * s);
   } else if (shape === "boot"){
-    ctx.rotate(Math.sin(t * 12) * .3); ctx.shadowColor = color; ctx.shadowBlur = 22 * s;
+    ctx.rotate(Math.sin(t * 12) * .3); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (22 * s);
     ctx.fillStyle = color; ctx.beginPath();
     ctx.moveTo(-34 * s, -70 * s); ctx.lineTo(22 * s, -70 * s);
     ctx.lineTo(22 * s, 8 * s); ctx.quadraticCurveTo(78 * s, 22 * s, 84 * s, 52 * s);
@@ -10111,7 +10173,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
       ctx.beginPath(); ctx.moveTo(-24 * s, ly * s); ctx.lineTo(14 * s, (ly + 14) * s); ctx.stroke();
     });
   } else if (shape === "shieldHex"){
-    ctx.shadowColor = color; ctx.shadowBlur = 24 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (24 * s);
     ctx.fillStyle = color; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 6 * s;
     ctx.beginPath();
     for (var hi = 0; hi < 6; hi++){
@@ -10123,7 +10185,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, 0, 24 * s, 0, 7); ctx.fill();
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 0, 13 * s, 0, 7); ctx.fill();
   } else if (shape === "shuriken"){
-    ctx.rotate(t * 16); ctx.shadowColor = color; ctx.shadowBlur = 20 * s;
+    ctx.rotate(t * 16); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (20 * s);
     ctx.fillStyle = "#dfe6f2"; ctx.strokeStyle = color; ctx.lineWidth = 5 * s;
     ctx.beginPath();
     for (var shi = 0; shi < 8; shi++){
@@ -10135,7 +10197,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 0, 14 * s, 0, 7); ctx.fill();
   } else if (shape === "frog"){
     var hop = Math.abs(Math.sin(t * 10)) * 16 * s;
-    ctx.translate(0, -hop); ctx.shadowColor = color; ctx.shadowBlur = 18 * s;
+    ctx.translate(0, -hop); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (18 * s);
     ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(0, 14 * s, 58 * s, 44 * s, 0, 0, 7); ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.beginPath(); ctx.arc(-28 * s, -28 * s, 19 * s, 0, 7); ctx.fill();
@@ -10149,7 +10211,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.beginPath(); ctx.arc(-42 * s, 16 * s, 10 * s, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(42 * s, 16 * s, 10 * s, 0, 7); ctx.fill();
   } else if (shape === "mic"){
-    ctx.rotate(Math.sin(t * 10) * .5 - .6); ctx.shadowColor = color; ctx.shadowBlur = 22 * s;
+    ctx.rotate(Math.sin(t * 10) * .5 - .6); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (22 * s);
     ctx.fillStyle = "#2a2a3a"; ctx.fillRect(-13 * s, -6 * s, 26 * s, 84 * s);
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, -38 * s, 40 * s, 0, 7); ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 5 * s;
@@ -10158,7 +10220,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     });
     ctx.fillStyle = "#ffd23e"; ctx.fillRect(-16 * s, 66 * s, 32 * s, 14 * s);
   } else if (shape === "drum"){
-    ctx.shadowColor = color; ctx.shadowBlur = 22 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (22 * s);
     ctx.fillStyle = color; ctx.beginPath();
     ctx.moveTo(-64 * s, -30 * s); ctx.lineTo(64 * s, -30 * s);
     ctx.lineTo(52 * s, 58 * s); ctx.lineTo(-52 * s, 58 * s); ctx.closePath(); ctx.fill();
@@ -10171,7 +10233,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.beginPath(); ctx.arc(72 * s, -80 * s, 13 * s, 0, 7); ctx.fill();
   } else if (shape === "bunny"){
     var bhop = Math.abs(Math.sin(t * 12)) * 20 * s;
-    ctx.translate(0, -bhop); ctx.shadowColor = color; ctx.shadowBlur = 18 * s;
+    ctx.translate(0, -bhop); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (18 * s);
     ctx.fillStyle = "#ffffff";
     ctx.beginPath(); ctx.ellipse(-20 * s, -58 * s, 14 * s, 42 * s, -.18, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.ellipse(20 * s, -58 * s, 14 * s, 42 * s, .18, 0, 7); ctx.fill();
@@ -10184,7 +10246,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.beginPath(); ctx.arc(16 * s, 0, 6 * s, 0, 7); ctx.fill();
     ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(0, 14 * s, 8 * s, 6 * s, 0, 0, 7); ctx.fill();
   } else if (shape === "balloon"){
-    ctx.rotate(Math.sin(t * 6) * .2); ctx.shadowColor = color; ctx.shadowBlur = 20 * s;
+    ctx.rotate(Math.sin(t * 6) * .2); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (20 * s);
     ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(0, -22 * s, 50 * s, 62 * s, 0, 0, 7); ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,.85)";
     ctx.beginPath(); ctx.ellipse(-18 * s, -48 * s, 13 * s, 24 * s, -.5, 0, 7); ctx.fill();
@@ -10195,7 +10257,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.beginPath(); ctx.moveTo(0, 54 * s);
     ctx.bezierCurveTo(-16 * s, 70 * s, 16 * s, 82 * s, 0, 98 * s); ctx.stroke();
   } else if (shape === "duck"){
-    ctx.rotate(Math.sin(t * 9) * .18); ctx.shadowColor = color; ctx.shadowBlur = 18 * s;
+    ctx.rotate(Math.sin(t * 9) * .18); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (18 * s);
     ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(0, 18 * s, 56 * s, 42 * s, 0, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(38 * s, -24 * s, 32 * s, 0, 7); ctx.fill();
     ctx.fillStyle = "#ff7a1a"; ctx.beginPath();
@@ -10204,7 +10266,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath();
     ctx.ellipse(-8 * s, 16 * s, 32 * s, 20 * s, -.4, 0, 7); ctx.fill();
   } else if (shape === "umbrella"){
-    ctx.rotate(t * 7); ctx.shadowColor = color; ctx.shadowBlur = 20 * s;
+    ctx.rotate(t * 7); ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (20 * s);
     SETE_CORES.forEach(function(cor, i){
       ctx.fillStyle = cor; ctx.beginPath(); ctx.moveTo(0, 6 * s);
       ctx.arc(0, 6 * s, 76 * s, Math.PI + i * Math.PI / 7, Math.PI + (i + 1) * Math.PI / 7);
@@ -10220,7 +10282,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     var gallop = Math.sin(t * 18) * 18 * s;
     var bob = Math.sin(t * 18) * 5 * s;
     ctx.translate(0, bob);
-    ctx.shadowColor = "#ff7a1a"; ctx.shadowBlur = 26 * s;
+    ctx.shadowColor = "#ff7a1a"; ctx.shadowBlur = SHADOW_K * (26 * s);
     /* rabo listrado, curvado pra cima */
     ctx.strokeStyle = "#f57c0a"; ctx.lineWidth = 16 * s;
     ctx.beginPath(); ctx.moveTo(-80 * s, -14 * s);
@@ -10324,7 +10386,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
        carmesim com degradê, escamas brilhantes, barriguinha clara,
        cabeça com olho dourado, presinhas e língua bifurcada */
     var sway = Math.sin(t * 10) * 8 * s;
-    ctx.shadowColor = color; ctx.shadowBlur = 26 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (26 * s);
     ctx.lineCap = "round";
     /* corpo ondulando (três camadas: sombra, corpo, brilho) */
     function serpentBody(offY, width, style){
@@ -10411,7 +10473,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.beginPath(); ctx.ellipse(72*s, hy + 8*s, 9*s, 6*s, 0, 0, 7); ctx.fill();
   } else if (shape === "kokusen"){
     /* KOKUSEN: raio preto e vermelho do impacto */
-    ctx.shadowColor = color; ctx.shadowBlur = 30 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (30 * s);
     ctx.fillStyle = "#12060f"; ctx.beginPath(); ctx.arc(0, 0, 44 * s, 0, 7); ctx.fill();
     ctx.strokeStyle = color; ctx.lineWidth = 13 * s;
     for (var kb = 0; kb < 8; kb++){
@@ -10427,7 +10489,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 0, 9 * s, 0, 7); ctx.fill();
   } else if (shape === "fugaArrow"){
     /* FUGA: flecha de fogo */
-    ctx.shadowColor = color; ctx.shadowBlur = 28 * s;
+    ctx.shadowColor = color; ctx.shadowBlur = SHADOW_K * (28 * s);
     var fg = ctx.createLinearGradient(-120 * s, 0, 70 * s, 0);
     fg.addColorStop(0, "rgba(255,90,0,0)"); fg.addColorStop(.6, "#ff7a1a");
     fg.addColorStop(1, "#ffd23e");
@@ -10443,7 +10505,7 @@ function drawNovoShape(shape, x, y, dir, color, scale, t, p){
     ctx.beginPath(); ctx.moveTo(-66 * s, 0); ctx.lineTo(-104 * s, -34 * s);
     ctx.lineTo(-92 * s, 0); ctx.lineTo(-104 * s, 34 * s); ctx.closePath(); ctx.fill();
   } else if (shape === "rainbowArc"){
-    ctx.shadowBlur = 24 * s;
+    ctx.shadowBlur = SHADOW_K * (24 * s);
     SETE_CORES.forEach(function(cor, i){
       ctx.strokeStyle = cor; ctx.shadowColor = cor; ctx.lineWidth = 17 * s;
       ctx.beginPath(); ctx.arc(0, 34 * s, (84 - i * 15) * s, Math.PI, 0); ctx.stroke();
@@ -10459,7 +10521,7 @@ function drawNovoFx(mf){
   if (mf.shape === "beam"){
     ctx.save();
     ctx.globalAlpha = Math.sin(Math.min(1, p) * Math.PI);
-    ctx.shadowColor = mf.color; ctx.shadowBlur = 42;
+    ctx.shadowColor = mf.color; ctx.shadowBlur = SHADOW_K * (42);
     var bh = 54 * mf.scale;
     var bg = ctx.createLinearGradient(mf.x, mf.y - bh, mf.x, mf.y + bh);
     bg.addColorStop(0, "rgba(255,176,62,0)");
@@ -10580,7 +10642,7 @@ function updateFighter(f, dt){
     if (f.air <= 0){
       var landVy = -f.vy; f.air = 0; f.vy = 0;
       /* poeira do pouso espalhando pros lados (mais se caiu de alto) */
-      var dustN = landVy > 700 ? 9 : 6;
+      var dustN = IS_TOUCH ? (landVy > 700 ? 5 : 3) : (landVy > 700 ? 9 : 6);
       for (var ldi = 0; ldi < dustN; ldi++){
         var ldir = ldi % 2 ? 1 : -1;
         particles.push({ x: f.x + ldir * (18 + Math.random() * 42), y: GROUND_Y - 3 - Math.random() * 8,
@@ -10633,7 +10695,7 @@ function updateFighter(f, dt){
     var walkTarget = Math.max(.45, Math.min(1, walkSpd / 320));
     f.walkAmt = (f.walkAmt || 0) + Math.max(-dt * 7, Math.min(dt * 9, walkTarget - (f.walkAmt || 0)));
     if (Math.floor((f.walkP - Math.PI / 2) / Math.PI) !== prevStep && f.walkAmt > .35){  /* poeira quando o pe POUSA */
-      for (var wdi = 0; wdi < 2; wdi++)
+      for (var wdi = 0; wdi < (IS_TOUCH ? 1 : 2); wdi++)
         particles.push({ x: f.x - Math.sign(walkDx) * (24 + Math.random() * 18),
           y: GROUND_Y - 3 - Math.random() * 6,
           vx: -Math.sign(walkDx) * (36 + Math.random() * 60), vy: -14 - Math.random() * 30,
@@ -10769,8 +10831,8 @@ function loop(ts){
       pr.x += pr.vx * dt; pr.t += dt;
       if (pr.kind === "novo"){
         if (pr.grav){ pr.vy += pr.grav * dt; pr.y += pr.vy * dt; }
-        burst(pr.x - Math.sign(pr.vx) * 42, pr.y + (Math.random() - .5) * 54, pr.color, 2, 80);
-        if (Math.random() < .6) burst(pr.x, pr.y + (Math.random() - .5) * 60, "#ffffff", 1, 55);
+        burst(pr.x - Math.sign(pr.vx) * 42, pr.y + (Math.random() - .5) * 54, pr.color, IS_TOUCH ? 3 : 2, 80);
+        if (Math.random() < (IS_TOUCH ? .25 : .6)) burst(pr.x, pr.y + (Math.random() - .5) * 60, "#ffffff", 1, 55);
       }
       /* alvo: o oponente vivo mais perto do projetil (vale no 2v2) */
       var targets = aliveOpponents(pr.owner);
@@ -10835,7 +10897,7 @@ function loop(ts){
       ghosts[gi].t += dt;
       if (ghosts[gi].t >= ghosts[gi].life) ghosts.splice(gi, 1);
     }
-    if (ghosts.length > 6) ghosts.splice(0, ghosts.length - 6);
+    if (ghosts.length > (IS_TOUCH ? 3 : 6)) ghosts.splice(0, ghosts.length - (IS_TOUCH ? 3 : 6));
     for (var mi = moveFx.length - 1; mi >= 0; mi--){
       var mf = moveFx[mi];
       if (!mf) break;
@@ -10856,7 +10918,7 @@ function loop(ts){
     }
     if (fightState === "fight"){
       hudAcc += dt;
-      if (hudAcc >= .05){ hudAcc = 0; updateHud(); }
+      if (hudAcc >= (IS_TOUCH ? .12 : .05)){ hudAcc = 0; updateHud(); }
     }
   }
 
@@ -10864,7 +10926,8 @@ function loop(ts){
   /* DESEMPENHO: canvas interno 768x432 (0.8 do tamanho logico),
      ampliado pela tela com pixelated: 36% menos pixels pra pintar
      por quadro e o mesmo visual pixel art profissional. */
-  ctx.setTransform(.8, 0, 0, .8, 0, 0);
+  perfTick(rawDt);
+  ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
   ctx.save();
   if (shake > 0){
     var shakeScale = shakeMode === "desligado" ? 0 : shakeMode === "pouco" ? .4 : 1;
@@ -11048,6 +11111,7 @@ function loop(ts){
    Os mapas vao trocando ao fundo e os lutadores lutam sozinhos
    (IA contra IA, com golpes e efeitos) atras do titulo e botoes. */
 var attractCv = $("attractCv"), actx = attractCv.getContext("2d", { alpha: false, desynchronized: true });
+if (IS_TOUCH){ attractCv.width = Math.round(W * RENDER_STEPS[0]); attractCv.height = Math.round(H * RENDER_STEPS[0]); }
 var attractOn = false, attractRaf = null, attractLast = 0;
 var demoScene = 0, demoSceneT = 0, demoA = null, demoB = null, demoProjectiles = [];
 var DEMO_SCENES = [
@@ -11219,7 +11283,7 @@ function attractFrame(ts){
   }
   /* desenhar (troca o ctx global pro canvas do fundo) */
   var realCtx = ctx; ctx = actx;
-  actx.setTransform(.8, 0, 0, .8, 0, 0);
+  actx.setTransform(RENDER_STEPS[0], 0, 0, RENDER_STEPS[0], 0, 0);
   actx.imageSmoothingEnabled = false;
   drawStage(t, DEMO_SCENES[demoScene % DEMO_SCENES.length].map);
   [demoA, demoB].forEach(function(f){
@@ -12053,7 +12117,7 @@ document.addEventListener("click", function(e){
   var stage = $("stage");
   if (!stage) return;
   var fx = document.createElement("canvas");
-  fx.id = "fxCv"; fx.width = W / 2; fx.height = H / 2;   /* meia resolucao: efeito borrado nao precisa de tela cheia */
+  fx.id = "fxCv"; var FXK = IS_TOUCH ? .4 : .5; fx.width = W * FXK; fx.height = H * FXK;   /* v8: camada de efeitos ainda menor no celular */   /* meia resolucao: efeito borrado nao precisa de tela cheia */
   fx.setAttribute("aria-hidden", "true");
   stage.appendChild(fx);
   var g = fx.getContext("2d");
@@ -12075,12 +12139,13 @@ document.addEventListener("click", function(e){
     if (burstsFx.length > 14) burstsFx.shift();
   }
   function dust(x, n, spread){
+    if (IS_TOUCH) n = Math.max(2, Math.round(n * .55));
     for (var i = 0; i < n; i++)
       dustFx.push({ x: x + (Math.random() - .5) * (spread || 90),
         y: GROUND_Y + 2 - Math.random() * 8,
         vx: (Math.random() - .5) * 190, vy: -18 - Math.random() * 46,
         r: 7 + Math.random() * 15, t: 0, life: .5 + Math.random() * .45 });
-    if (dustFx.length > 60) dustFx.splice(0, dustFx.length - 60);
+    if (dustFx.length > (IS_TOUCH ? 34 : 60)) dustFx.splice(0, dustFx.length - (IS_TOUCH ? 34 : 60));
   }
 
   var gameElFx = $("game"), timerElFx = $("timer");
@@ -12105,18 +12170,18 @@ document.addEventListener("click", function(e){
     if (!fighting){
       if (burstsFx.length || dustFx.length || flashFx || cinema){
         burstsFx.length = 0; dustFx.length = 0; flashFx = 0; cinema = 0;
-        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W / 2, H / 2);
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fx.width, fx.height);
       }
       last = now;
       setTimeout(function(){ requestAnimationFrame(frame); }, 240);
       return;
     }
     requestAnimationFrame(frame);
-    if (now - last < 32) return;
+    if (now - last < (IS_TOUCH ? 48 : 32)) return;   /* v8: ~20fps no celular */
     var dt = Math.min(.06, (now - last) / 1000); last = now;
     var t = now / 1000;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W / 2, H / 2);
-    g.setTransform(.5, 0, 0, .5, 0, 0);   /* desenha nas coordenadas de sempre, em meia resolucao */
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fx.width, fx.height);
+    g.setTransform(FXK, 0, 0, FXK, 0, 0);   /* desenha nas coordenadas de sempre, em meia resolucao */
 
     var list = (typeof allFighters === "function") ? allFighters() : [P, C].filter(Boolean);
 
